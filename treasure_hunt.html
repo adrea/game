@@ -698,9 +698,9 @@
     <div class="card" id="card">
       <h1>🚂 小火车寻宝记</h1>
       <div class="tag">STORYBOOK TRAIN ADVENTURE</div>
-      <p>驾驶红色蒸汽小火车，找齐荒野里的 <b>22 个神奇宝藏贴纸</b>！</p>
+      <p>驾驶红色蒸汽小火车，沿着铁轨出发，找齐 <b>22 个神奇宝藏贴纸</b>！</p>
       <div class="rule-strip">
-        <div class="rule-pill"><span class="ico">🚧</span><span class="t">撞碎路障</span><span class="d">橙色水马直接冲</span></div>
+        <div class="rule-pill"><span class="ico">🚧</span><span class="t">撞碎路障</span><span class="d">橙色路障直接冲</span></div>
         <div class="rule-pill"><span class="ico">📦</span><span class="t">打开宝箱</span><span class="d">发光宝箱藏惊喜</span></div>
         <div class="rule-pill"><span class="ico">✨</span><span class="t">奇遇彩蛋</span><span class="d">紫色微光有魔法</span></div>
       </div>
@@ -935,7 +935,7 @@ const svg = (inner, bg) => `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/
 const EGGS = [
   // ---------- 撞碎路障掉落 ----------
   { id:'gear', name:'闪亮的齿轮', rarity:'common', from:'crate',
-    desc:'从水马残骸里滚出来的铜齿轮，还带着机油的味道。',
+    desc:'小火车身上最会转圈的零件，转起来亮闪闪的。',
     art: svg(`
       <circle cx="50" cy="50" r="26" fill="#c98b3a"/>
       <circle cx="50" cy="50" r="20" fill="#e6ac5c"/>
@@ -952,24 +952,30 @@ const EGGS = [
       </g>
       <ellipse cx="42" cy="42" rx="5" ry="7" fill="rgba(255,255,255,.6)" transform="rotate(-30 42 42)"/>`) },
 
-  { id:'bolt', name:'倔强的螺栓', rarity:'common', from:'crate',
-    desc:'被撞了八百次也不肯弯的六角螺栓，据说能带来好运。',
+  { id:'bolt', name:'结实的小螺栓', rarity:'common', from:'crate',
+    desc:'六角的小螺栓，怎么掰都不弯，力气特别大！',
     art: svg(`
-      <polygon points="50,14 79,31 79,69 50,86 21,69 21,31" fill="#9aa6b8"/>
-      <polygon points="50,22 72,35 72,65 50,78 28,65 28,35" fill="#c3cddc"/>
-      <circle cx="50" cy="50" r="13" fill="#6e7a8c"/>
-      <path d="M40 44 L60 44 M40 56 L60 56" stroke="#8b97a8" stroke-width="3" stroke-linecap="round"/>`) },
+      <polygon points="50,14 79,31 79,69 50,86 21,69 21,31" fill="#ff9f43"/>
+      <polygon points="50,22 72,35 72,65 50,78 28,65 28,35" fill="#ffc078"/>
+      <circle cx="50" cy="50" r="13" fill="#4fa8ff"/>
+      <circle cx="50" cy="50" r="8" fill="#8ad0ff"/>
+      <path d="M40 44 L60 44 M40 56 L60 56" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".85"/>
+      <ellipse cx="38" cy="32" rx="6" ry="4" fill="#fff" opacity=".45" transform="rotate(-30 38 32)"/>`) },
 
-  { id:'screw', name:'生锈的道钉', rarity:'common', from:'crate',
-    desc:'深埋轨道多年，锈迹斑斑却依然锋利。',
+  { id:'screw', name:'亮亮的小道钉', rarity:'common', from:'crate',
+    desc:'把铁轨牢牢钉在地上的小道钉，亮亮的，很结实。',
     art: svg(`
-      <rect x="44" y="16" width="12" height="46" rx="3" fill="#8a6a4a"/>
-      <polygon points="44,62 56,62 50,86" fill="#6f5238"/>
-      <ellipse cx="50" cy="18" rx="16" ry="7" fill="#a8825c"/>
-      <ellipse cx="50" cy="17" rx="9" ry="4" fill="#c9a077"/>`) },
+      <rect x="44" y="24" width="13" height="42" rx="4" fill="#b8c6d8"/>
+      <rect x="47" y="26" width="4" height="38" rx="2" fill="#e6eef8"/>
+      <polygon points="44,64 57,64 50,86" fill="#9aa9bd"/>
+      <ellipse cx="50" cy="26" rx="18" ry="8" fill="#c8d6e6"/>
+      <ellipse cx="50" cy="24" rx="18" ry="7" fill="#dceaf8"/>
+      <ellipse cx="45" cy="22" rx="6" ry="2.6" fill="#f4f9ff"/>
+      <circle cx="66" cy="34" r="3" fill="#ffe08a" opacity=".9"/>
+      <circle cx="30" cy="46" r="2.4" fill="#ffe08a" opacity=".8"/>`) },
 
-  { id:'traffic', name:'迷路的路锥', rarity:'common', from:'crate',
-    desc:'它本该站在路口，不知怎么就跑到这儿来了。它很想回家。',
+  { id:'traffic', name:'帮忙的小路锥', rarity:'common', from:'crate',
+    desc:'站在路口帮大家指路的小路锥，看到它就知道往哪走。',
     art: svg(`
       <ellipse cx="50" cy="82" rx="26" ry="8" fill="#e8792c"/>
       <polygon points="50,18 72,80 28,80" fill="#f08b3c"/>
@@ -979,8 +985,8 @@ const EGGS = [
       <circle cx="57" cy="60" r="2.6" fill="#5a3a1a"/>
       <path d="M44 66 Q50 71 56 66" stroke="#5a3a1a" stroke-width="2" fill="none" stroke-linecap="round"/>`) },
 
-  { id:'canary', name:'废弃信号鸟', rarity:'rare', from:'crate',
-    desc:'曾经站在信号灯上的铜鸟，鸣笛声是它唯一的记忆。',
+  { id:'canary', name:'会唱歌的信号鸟', rarity:'rare', from:'crate',
+    desc:'站在信号灯上的小鸟，一唱歌就是“呜——”，像小火车在打招呼。',
     art: svg(`
       <ellipse cx="50" cy="54" rx="24" ry="27" fill="#e8b64c"/>
       <circle cx="52" cy="30" r="16" fill="#f2c85e"/>
@@ -990,17 +996,20 @@ const EGGS = [
       <path d="M40 76 L34 88 M56 76 L62 88" stroke="#c99a34" stroke-width="5" stroke-linecap="round"/>
       <ellipse cx="44" cy="50" rx="7" ry="11" fill="rgba(255,255,255,.35)" transform="rotate(-20 44 50)"/>`) },
 
-  { id:'hammer', name:'巨力铁锤', rarity:'rare', from:'crate',
-    desc:'传说中一锤能敲平一座小山。目前主要用来敲路障。',
+  { id:'hammer', name:'叮当小锤子', rarity:'rare', from:'crate',
+    desc:'敲一敲就“叮当”响的小锤子，帮小火车把路障敲开。',
     art: svg(`
-      <rect x="45" y="40" width="10" height="46" rx="4" fill="#8a6a4a"/>
-      <path d="M20 20 L80 20 L80 42 L20 42 Z" fill="#98a4b6"/>
-      <path d="M26 25 L74 25 L74 37 L26 37 Z" fill="#c3cddc"/>
-      <rect x="16" y="22" width="10" height="18" rx="3" fill="#7e8a9c"/>
-      <rect x="74" y="22" width="10" height="18" rx="3" fill="#7e8a9c"/>`) },
+      <rect x="45" y="40" width="11" height="48" rx="5" fill="#ffc94d"/>
+      <rect x="47" y="42" width="4" height="44" rx="2" fill="#ffe08a"/>
+      <rect x="18" y="18" width="64" height="26" rx="10" fill="#ff6b6b"/>
+      <rect x="24" y="23" width="52" height="9" rx="4" fill="#ff9d9d"/>
+      <rect x="14" y="21" width="10" height="20" rx="4" fill="#e04848"/>
+      <rect x="76" y="21" width="10" height="20" rx="4" fill="#e04848"/>
+      <circle cx="70" cy="14" r="2.6" fill="#ffe08a"/>
+      <circle cx="82" cy="20" r="2" fill="#ffe08a"/>`) },
 
   { id:'goldtrain', name:'金色小火车', rarity:'epic', from:'crate',
-    desc:'传说中只在废墟里出现的一节金色车厢，会唱歌。',
+    desc:'全身金灿灿的小车厢，跑起来会唱好听的歌。',
     art: svg(`
       <defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stop-color="#ffe9a8"/><stop offset="0.5" stop-color="#ffd15c"/><stop offset="1" stop-color="#d09a24"/>
@@ -1015,50 +1024,76 @@ const EGGS = [
       <circle cx="92" cy="34" r="2" fill="#fff6d0"/>`) },
 
   // ---------- 地图宝箱 ----------
-  { id:'lantern', name:'漂流信号灯', rarity:'common', from:'box',
-    desc:'不知道在为谁亮着的绿灯，也许在等一列永远不会来的车。',
+  { id:'lantern', name:'一直亮的小绿灯', rarity:'common', from:'box',
+    desc:'一直亮着绿灯的小信号灯，告诉大家：可以放心往前开啦。',
     art: svg(`
-      <rect x="38" y="20" width="24" height="10" rx="3" fill="#4a5568"/>
-      <rect x="32" y="30" width="36" height="42" rx="6" fill="#2f3a4e"/>
-      <circle cx="50" cy="50" r="13" fill="#5cf2a0"/>
-      <circle cx="50" cy="50" r="7" fill="#c8ffe4" opacity=".9"/>
-      <rect x="40" y="72" width="20" height="8" rx="2" fill="#4a5568"/>`) },
+      <rect x="46" y="58" width="8" height="26" rx="3" fill="#c9915a"/>
+      <rect x="30" y="46" width="40" height="16" rx="6" fill="#8ad0a0"/>
+      <rect x="35" y="18" width="30" height="34" rx="12" fill="#5cd08a"/>
+      <rect x="40" y="23" width="20" height="24" rx="9" fill="#eaffef" opacity=".55"/>
+      <circle cx="50" cy="35" r="9" fill="#a8ffb0"/>
+      <circle cx="50" cy="35" r="4.4" fill="#f4fff6"/>
+      <circle cx="50" cy="12" r="5" fill="#5cd08a"/>
+      <circle cx="50" cy="12" r="2.2" fill="#c8ffe4"/>`) },
 
-  { id:'ticket', name:'褪色的车票', rarity:'common', from:'box',
-    desc:'1998 年 4 月 7 日，凤凰站 → 未知。背面写着"一定要回来"。',
+  { id:'ticket', name:'小小车票', rarity:'common', from:'box',
+    desc:'一张小小的车票，上面画着小火车，想去哪里由你决定！',
     art: svg(`
-      <rect x="18" y="34" width="64" height="34" rx="4" fill="#f0e2c0" transform="rotate(-6 50 51)"/>
-      <rect x="18" y="34" width="64" height="34" rx="4" fill="none" stroke="#c9b184" stroke-width="1.6" transform="rotate(-6 50 51)"/>
-      <path d="M28 46 L58 44 M28 54 L52 52 M28 62 L62 60" stroke="#a89068" stroke-width="2.6" stroke-linecap="round"/>
-      <circle cx="74" cy="52" r="7" fill="#d9543f" opacity=".8"/>
-      <circle cx="74" cy="52" r="4" fill="#f0e2c0" opacity=".6"/>`) },
+      <g transform="rotate(-6 50 51)">
+        <rect x="16" y="32" width="68" height="38" rx="6" fill="#fffdf4"/>
+        <rect x="16" y="32" width="68" height="38" rx="6" fill="none" stroke="#ffc94d" stroke-width="2.6"/>
+        <rect x="16" y="32" width="68" height="9" rx="4" fill="#ffe08a"/>
+        <circle cx="16" cy="51" r="4.4" fill="#fffdf4"/>
+        <circle cx="84" cy="51" r="4.4" fill="#fffdf4"/>
+        <rect x="24" y="46" width="20" height="13" rx="3" fill="#5c9ce0"/>
+        <rect x="30" y="40" width="9" height="8" rx="2" fill="#5c9ce0"/>
+        <rect x="28" y="45" width="6" height="6" rx="1.5" fill="#eaf6ff"/>
+        <circle cx="28" cy="60" r="3" fill="#3f4d66"/>
+        <circle cx="40" cy="60" r="3" fill="#3f4d66"/>
+        <path d="M52 50 L76 50" stroke="#c9d6e6" stroke-width="3" stroke-linecap="round"/>
+        <path d="M52 58 L70 58" stroke="#c9d6e6" stroke-width="3" stroke-linecap="round"/>
+      </g>`) },
 
-  { id:'compass', name:'失灵的罗盘', rarity:'rare', from:'box',
-    desc:'指针一直指着同一个方向。顺着走，会到某个地方。',
+  { id:'compass', name:'指方向的小罗盘', rarity:'rare', from:'box',
+    desc:'指针总是指着一个方向，跟着它走，就能找到宝藏。',
     art: svg(`
-      <circle cx="50" cy="50" r="34" fill="#c9a54a"/>
-      <circle cx="50" cy="50" r="28" fill="#1e2a3c"/>
-      <circle cx="50" cy="50" r="28" fill="none" stroke="#e8cf8a" stroke-width="1.5"/>
-      <polygon points="50,26 57,50 50,74 43,50" fill="#e05a4a" transform="rotate(24 50 50)"/>
-      <polygon points="50,74 43,50 50,26 57,50" fill="#f0f4ff" opacity=".7" transform="rotate(24 50 50)"/>
-      <circle cx="50" cy="50" r="4" fill="#e8cf8a"/>`) },
+      <circle cx="50" cy="50" r="35" fill="#ffc94d"/>
+      <circle cx="50" cy="50" r="29" fill="#7ec8ff"/>
+      <circle cx="50" cy="50" r="29" fill="none" stroke="#fff" stroke-width="2" opacity=".8"/>
+      <g fill="#fff" opacity=".85">
+        <circle cx="50" cy="26" r="2.4"/><circle cx="50" cy="74" r="2.4"/>
+        <circle cx="26" cy="50" r="2.4"/><circle cx="74" cy="50" r="2.4"/>
+      </g>
+      <polygon points="50,28 57,50 50,72 43,50" fill="#ff6b6b" transform="rotate(24 50 50)"/>
+      <polygon points="50,72 43,50 50,28 57,50" fill="#fff" opacity=".85" transform="rotate(24 50 50)"/>
+      <circle cx="50" cy="50" r="5" fill="#ffc94d"/>
+      <circle cx="50" cy="50" r="2.4" fill="#fff"/>`) },
 
-  { id:'doll', name:'铁轨边的布娃娃', rarity:'rare', from:'box',
-    desc:'一只眼睛掉了，但还在笑。它大概是这片荒野最勇敢的东西。',
+  { id:'doll', name:'会笑的小布熊', rarity:'rare', from:'box',
+    desc:'坐在铁轨边的小布熊，笑眯眯地看着每列经过的小火车。',
     art: svg(`
-      <circle cx="50" cy="30" r="18" fill="#f0c8a0"/>
-      <path d="M32 24 Q36 12 50 12 Q64 12 68 24" stroke="#8a5a34" stroke-width="7" fill="none" stroke-linecap="round"/>
-      <circle cx="43" cy="29" r="3.2" fill="#3a2418"/>
-      <circle cx="58" cy="29" r="2.6" fill="#3a2418" opacity=".28"/>
-      <path d="M43 38 Q50 44 57 38" stroke="#b5624a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-      <rect x="34" y="48" width="32" height="30" rx="9" fill="#6fb0e0"/>
-      <rect x="20" y="52" width="14" height="9" rx="4" fill="#f0c8a0"/>
-      <rect x="66" y="52" width="14" height="9" rx="4" fill="#f0c8a0"/>
-      <rect x="40" y="78" width="9" height="14" rx="3" fill="#e88b6a"/>
-      <rect x="52" y="78" width="9" height="14" rx="3" fill="#e88b6a"/>`) },
+      <circle cx="24" cy="26" r="11" fill="#c9915a"/>
+      <circle cx="76" cy="26" r="11" fill="#c9915a"/>
+      <circle cx="24" cy="26" r="6" fill="#f2c49a"/>
+      <circle cx="76" cy="26" r="6" fill="#f2c49a"/>
+      <circle cx="50" cy="40" r="26" fill="#e0a86e"/>
+      <ellipse cx="50" cy="47" rx="16" ry="12" fill="#f7d9bd"/>
+      <circle cx="41" cy="36" r="3.4" fill="#3a2418"/>
+      <circle cx="59" cy="36" r="3.4" fill="#3a2418"/>
+      <circle cx="40" cy="35" r="1.2" fill="#fff"/>
+      <circle cx="58" cy="35" r="1.2" fill="#fff"/>
+      <ellipse cx="50" cy="44" rx="4.5" ry="3.4" fill="#3a2418"/>
+      <path d="M43 51 Q50 57 57 51" stroke="#b5624a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      <circle cx="33" cy="45" r="4" fill="#f08a8a" opacity=".55"/>
+      <circle cx="67" cy="45" r="4" fill="#f08a8a" opacity=".55"/>
+      <rect x="36" y="62" width="28" height="24" rx="10" fill="#6fb0e0"/>
+      <rect x="24" y="66" width="13" height="8" rx="4" fill="#e0a86e"/>
+      <rect x="63" y="66" width="13" height="8" rx="4" fill="#e0a86e"/>
+      <rect x="40" y="84" width="9" height="12" rx="3" fill="#c9915a"/>
+      <rect x="52" y="84" width="9" height="12" rx="3" fill="#c9915a"/>`) },
 
-  { id:'musicbox', name:'会哭的音乐盒', rarity:'epic', from:'box',
-    desc:'拧上发条，它会唱一首你没听过的摇篮曲，然后轻轻叹气。',
+  { id:'musicbox', name:'叮咚音乐盒', rarity:'epic', from:'box',
+    desc:'拧一拧发条，它就“叮叮咚咚”唱起歌来，好听极了。',
     art: svg(`
       <defs><linearGradient id="mb" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stop-color="#d9a8e8"/><stop offset="1" stop-color="#8a5aa8"/>
@@ -1071,8 +1106,8 @@ const EGGS = [
       <circle cx="82" cy="26" r="5" fill="none" stroke="#c9a54a" stroke-width="2.6"/>
       <text x="50" y="34" font-size="9" fill="#ffe9a8" text-anchor="middle" opacity=".9">♪</text>`) },
 
-  { id:'crown', name:'锈掉的王冠', rarity:'epic', from:'box',
-    desc:'某位荒野之王留下的。他统治了这片荒地三十七天。',
+  { id:'crown', name:'亮闪闪的小王冠', rarity:'epic', from:'box',
+    desc:'亮闪闪的小王冠，戴上它，你就是小火车王国的小国王。',
     art: svg(`
       <defs><linearGradient id="cw" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stop-color="#ffe9a8"/><stop offset="0.6" stop-color="#e0a832"/><stop offset="1" stop-color="#9a7420"/>
@@ -1086,7 +1121,7 @@ const EGGS = [
 
   // ---------- 岔路隐藏事件 ----------
   { id:'rainbow', name:'轨道尽头的彩虹', rarity:'rare', from:'event',
-    desc:'拐过那个弯，雨刚好停，彩虹就架在两条铁轨之间。',
+    desc:'拐过那个弯，雨刚好停，彩虹就架在两条铁轨中间。',
     art: svg(`
       <path d="M14 76 A36 36 0 0 1 86 76" fill="none" stroke="#e05a4a" stroke-width="7"/>
       <path d="M22 76 A28 28 0 0 1 78 76" fill="none" stroke="#e8a832" stroke-width="7"/>
@@ -1096,7 +1131,7 @@ const EGGS = [
       <circle cx="76" cy="80" r="6" fill="#f0f4ff" opacity=".85"/>`) },
 
   { id:'dog', name:'追火车的小狗', rarity:'common', from:'event',
-    desc:'它每次都追着火车跑，每次都差一点点。今天它赢了。',
+    desc:'它每次都追着火车跑，每次都差一点点。今天它赢啦！',
     art: svg(`
       <ellipse cx="52" cy="58" rx="24" ry="17" fill="#e8c48a"/>
       <circle cx="28" cy="46" r="13" fill="#f0d4a0"/>
@@ -1111,7 +1146,7 @@ const EGGS = [
       <rect x="58" y="72" width="8" height="14" rx="3" fill="#d9b076"/>`) },
 
   { id:'fireworks', name:'山谷的烟花', rarity:'rare', from:'event',
-    desc:'没有人知道是谁放的。但每次路过这里，它都会准时亮起。',
+    desc:'不知道是谁放的烟花，每次你经过，它就准时亮起来。',
     art: svg(`
       <circle cx="50" cy="46" r="5" fill="#fff3c4"/>
       <g stroke="#ffd15c" stroke-width="2.6" stroke-linecap="round">
@@ -1130,7 +1165,7 @@ const EGGS = [
       <circle cx="78" cy="46" r="5" fill="#5c9ce0" opacity=".5"/>`) },
 
   { id:'aurora', name:'极光下的车站', rarity:'epic', from:'event',
-    desc:'那一瞬间，整条轨道都变成了绿色。你确定自己不是在做梦。',
+    desc:'天空变成绿色的光，像给铁轨盖了一张软软的毯子。',
     art: svg(`
       <defs><linearGradient id="au" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stop-color="#5cf2a0" stop-opacity=".95"/>
@@ -1139,11 +1174,18 @@ const EGGS = [
       <path d="M10 60 Q26 16 42 46 Q56 70 72 34 Q82 14 92 44 L92 8 L10 8 Z" fill="url(#au)"/>
       <path d="M10 66 Q30 34 46 54 Q62 72 78 44 L90 56 L90 12 L10 12 Z" fill="#7fe3c0" opacity=".28"/>
       <g fill="#ffe9a8"><circle cx="22" cy="20" r="1.6"/><circle cx="66" cy="16" r="1.4"/><circle cx="84" cy="26" r="1.5"/><circle cx="44" cy="14" r="1.3"/></g>
-      <rect x="40" y="72" width="20" height="16" rx="3" fill="#2a3548"/>
-      <rect x="36" y="66" width="28" height="8" rx="2" fill="#3f4d66"/>`) },
+      <path d="M26 84 L26 58 L50 42 L74 58 L74 84 Z" fill="#fff4dc"/>
+      <path d="M22 58 L50 38 L78 58 Z" fill="#ff8fa3"/>
+      <path d="M25 59 L50 41 L75 59" fill="none" stroke="#ffc0cb" stroke-width="1.6" stroke-linecap="round"/>
+      <rect x="44" y="66" width="12" height="18" rx="2" fill="#8ac9ff"/>
+      <rect x="30" y="62" width="9" height="9" rx="2" fill="#ffe08a"/>
+      <rect x="61" y="62" width="9" height="9" rx="2" fill="#ffe08a"/>
+      <rect x="46" y="30" width="8" height="10" rx="2" fill="#ff8fa3"/>
+      <circle cx="74" cy="82" r="2" fill="#ffe08a"/>
+      <circle cx="26" cy="82" r="2" fill="#ffe08a"/>`) },
 
   { id:'koi', name:'跃出水面的锦鲤', rarity:'rare', from:'event',
-    desc:'铁轨底下竟然有条河。它跃起来看了你一眼，又落下去了。',
+    desc:'铁轨下面有条小河，小锦鲤跳起来，朝你摆摆尾巴。',
     art: svg(`
       <ellipse cx="50" cy="62" rx="30" ry="8" fill="#5c9ce0" opacity=".35"/>
       <path d="M30 56 Q22 40 34 30 Q48 20 62 34 Q74 46 68 58 Q58 68 42 63 Q34 60 30 56 Z" fill="#f08040"/>
@@ -1156,35 +1198,48 @@ const EGGS = [
         <circle cx="20" cy="20" r="3"/><circle cx="80" cy="18" r="2.4"/><circle cx="30" cy="12" r="2"/>
       </g>`) },
 
-  { id:'snowman', name:'雪原的守路人', rarity:'common', from:'event',
-    desc:'雪人戴着一顶真正的列车长帽。它已经在这里站了三个冬天。',
+  { id:'snowman', name:'雪地里的守路人', rarity:'common', from:'event',
+    desc:'戴着列车长帽子的小雪人，站在雪地里给大家敬礼。',
     art: svg(`
-      <ellipse cx="50" cy="74" rx="24" ry="18" fill="#eaf4ff"/>
-      <circle cx="50" cy="42" r="18" fill="#f6fbff"/>
-      <rect x="34" y="20" width="32" height="9" rx="3" fill="#2a3548"/>
-      <rect x="32" y="27" width="36" height="4" rx="2" fill="#1a2230"/>
-      <circle cx="43" cy="40" r="2.6" fill="#2a3548"/>
-      <circle cx="57" cy="40" r="2.6" fill="#2a3548"/>
-      <polygon points="50,45 66,49 50,53" fill="#e8792c"/>
-      <circle cx="38" cy="62" r="2.4" fill="#2a3548"/>
-      <circle cx="62" cy="62" r="2.4" fill="#2a3548"/>
-      <path d="M22 60 L38 54 M78 60 L62 54" stroke="#8a5a34" stroke-width="4" stroke-linecap="round"/>
-      <circle cx="28" cy="14" r="2" fill="#fff"/><circle cx="72" cy="16" r="2.4" fill="#fff"/><circle cx="62" cy="8" r="1.6" fill="#fff"/>`) },
+      <ellipse cx="50" cy="86" rx="26" ry="5" fill="#cfe4f7" opacity=".55"/>
+      <circle cx="50" cy="70" r="19" fill="#f4fbff"/>
+      <circle cx="50" cy="70" r="19" fill="none" stroke="#d6e8f7" stroke-width="1.6"/>
+      <circle cx="50" cy="40" r="16" fill="#fbfeff"/>
+      <circle cx="50" cy="40" r="16" fill="none" stroke="#d6e8f7" stroke-width="1.6"/>
+      <path d="M34 50 Q50 58 66 50 L66 56 Q50 64 34 56 Z" fill="#ff8fa3"/>
+      <path d="M62 55 L70 66 L64 67 L58 58 Z" fill="#ff8fa3"/>
+      <rect x="36" y="20" width="28" height="7" rx="3" fill="#3f4d66"/>
+      <rect x="33" y="26" width="34" height="4" rx="2" fill="#2a3548"/>
+      <circle cx="44" cy="38" r="2.6" fill="#3f4d66"/>
+      <circle cx="56" cy="38" r="2.6" fill="#3f4d66"/>
+      <circle cx="43" cy="37" r="1" fill="#fff"/>
+      <circle cx="55" cy="37" r="1" fill="#fff"/>
+      <polygon points="50,42 62,46 50,49" fill="#ff9f43"/>
+      <path d="M32 62 L22 56 M32 62 L24 66" stroke="#b98a5a" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M68 62 L78 56 M68 62 L76 66" stroke="#b98a5a" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="50" cy="60" r="1.9" fill="#3f4d66"/>
+      <circle cx="50" cy="74" r="1.9" fill="#3f4d66"/>
+      <circle cx="50" cy="80" r="1.9" fill="#3f4d66"/>
+      <g fill="#fff"><circle cx="26" cy="18" r="2"/><circle cx="78" cy="24" r="2.4"/><circle cx="68" cy="8" r="1.6"/><circle cx="34" cy="8" r="1.4"/></g>`) },
 
-  { id:'ghost', name:'爱看热闹的幽灵', rarity:'rare', from:'event',
-    desc:'它不吓人，只是想看看火车长什么样。它已经很久没见过活人了。',
+  { id:'ghost', name:'爱笑的小白云', rarity:'rare', from:'event',
+    desc:'一朵会飘的小白云，跟着小火车一起走，还偷偷做鬼脸。',
     art: svg(`
-      <path d="M26 78 L26 44 Q26 18 50 18 Q74 18 74 44 L74 78 L66 70 L58 78 L50 70 L42 78 L34 70 Z"
-            fill="#dff0ff" opacity=".92"/>
-      <ellipse cx="42" cy="42" rx="4" ry="5.5" fill="#2a3548"/>
-      <ellipse cx="60" cy="42" rx="4" ry="5.5" fill="#2a3548"/>
-      <ellipse cx="50" cy="56" rx="6" ry="4.5" fill="#2a3548" opacity=".8"/>
-      <circle cx="36" cy="34" r="2" fill="#a8dcff" opacity=".8"/>
-      <circle cx="66" cy="34" r="2.4" fill="#a8dcff" opacity=".8"/>
-      <circle cx="50" cy="10" r="3" fill="#a8dcff" opacity=".5"/>`) },
+      <ellipse cx="50" cy="82" rx="30" ry="6" fill="#bcd9f5" opacity=".45"/>
+      <circle cx="30" cy="56" r="16" fill="#eaf6ff"/>
+      <circle cx="70" cy="56" r="16" fill="#eaf6ff"/>
+      <circle cx="50" cy="44" r="21" fill="#f7fcff"/>
+      <circle cx="50" cy="58" r="17" fill="#eef8ff"/>
+      <circle cx="41" cy="50" r="3.6" fill="#5a7ea8"/>
+      <circle cx="59" cy="50" r="3.6" fill="#5a7ea8"/>
+      <circle cx="40" cy="49" r="1.3" fill="#fff"/>
+      <circle cx="58" cy="49" r="1.3" fill="#fff"/>
+      <path d="M44 58 Q50 64 56 58" stroke="#5a7ea8" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      <circle cx="34" cy="56" r="3.6" fill="#ffb3c1" opacity=".7"/>
+      <circle cx="66" cy="56" r="3.6" fill="#ffb3c1" opacity=".7"/>`) },
 
   { id:'star', name:'落在轨道上的星星', rarity:'epic', from:'event',
-    desc:'它说它本来在很远的地方，被一列夜行火车的声音吸引下来。',
+    desc:'从天上掉下来的小星星，跟着小火车的汽笛声一路跑。',
     art: svg(`
       <defs><radialGradient id="sg"><stop offset="0" stop-color="#fff8d0"/><stop offset="1" stop-color="#ffd15c" stop-opacity=".2"/></radialGradient></defs>
       <circle cx="50" cy="50" r="40" fill="url(#sg)"/>
@@ -1195,7 +1250,7 @@ const EGGS = [
       <circle cx="78" cy="72" r="2.4" fill="#fff8d0"/>`) },
 
   { id:'mailbox', name:'会说话的信箱', rarity:'rare', from:'event',
-    desc:'它问你有没有带信。你说没有。它说："那下次带一封来吧。"',
+    desc:'会说话的小信箱，你路过时它就问：今天有信要寄吗？',
     art: svg(`
       <rect x="42" y="52" width="9" height="34" rx="3" fill="#8a6a4a"/>
       <path d="M24 52 L24 36 Q24 22 44 22 L56 22 Q76 22 76 36 L76 52 Z" fill="#4a90d9"/>
@@ -1208,28 +1263,28 @@ const EGGS = [
 
 /* 语音朗读脚本：比 desc 更口语、更短，专给还不太识字的小朋友听 */
 const EGG_SAY = {
-  gear:      '从水马里滚出来的铜齿轮，转呀转，还带着一点机油味。',
-  bolt:      '被撞了八百次也不肯弯的六角螺栓，它可真倔强！',
-  screw:     '埋在铁轨下面好多年的道钉，虽然锈了，还是很结实。',
-  traffic:   '它本来应该站在路口，不知道怎么跑到荒野里来了，它好想回家。',
-  canary:    '站在信号灯上的小铜鸟，一唱歌，就是火车的鸣笛声。',
-  hammer:    '听说一锤就能敲平一座小山，敲路障更是不在话下。',
-  goldtrain: '传说这节金色车厢会唱歌，只在废墟里出现哦。',
-  lantern:   '一直亮着的小绿灯，好像还在等谁回家。',
-  ticket:    '一张很旧很旧的车票，背面写着一句话：一定要回来。',
-  compass:   '它的指针总是朝着同一个方向，跟着走，会到什么地方呢？',
-  doll:      '掉了一只眼睛还在笑的布娃娃，它是荒野里最勇敢的。',
-  musicbox:  '拧上发条，它会唱一首摇篮曲，然后轻轻叹一口气。',
-  crown:     '荒野之王留下的王冠，他只当了三十七天国王。',
-  rainbow:   '雨刚刚停，彩虹就架在两条铁轨中间，快看呀！',
-  dog:       '它每次都追着火车跑，今天它终于追赢啦！',
-  fireworks: '不知道是谁放的烟花，每次你经过，它就准时亮起来。',
-  aurora:    '一整条铁轨都变成绿色了，你确定自己不是在做梦吗？',
-  koi:       '铁轨下面竟然有条河，锦鲤跳起来看了你一眼。',
-  snowman:   '戴着列车长帽的小雪人，已经在这里站了三个冬天。',
-  ghost:     '它一点也不吓人，只是想看看火车长什么样子。',
-  star:      '它本来在很远很远的地方，是被夜班火车的汽笛声吸引下来的。',
-  mailbox:   '它问你有没有带信，还说：下次带一封来吧。'
+  gear:        '会转圈的小齿轮，转起来亮闪闪的！',
+  bolt:        '六角的小螺栓，怎么掰都不弯，力气真大！',
+  screw:       '把铁轨钉在地上的小道钉，亮亮的，很结实。',
+  traffic:     '帮大家指路的小路锥，看到它就知道往哪走啦。',
+  canary:      '站在信号灯上的小鸟，一唱歌就是呜——',
+  hammer:      '敲一敲就叮当响的小锤子，帮小火车敲开路障。',
+  goldtrain:   '金灿灿的小车厢，跑起来会唱歌哦。',
+  lantern:     '一直亮着绿灯的小信号灯，告诉大家：可以往前开啦。',
+  ticket:      '一张小小的车票，想去哪里，由你决定！',
+  compass:     '跟着小罗盘的指针走，就能找到宝藏。',
+  doll:        '坐在铁轨边的小布熊，笑眯眯地看着小火车。',
+  musicbox:    '拧一拧发条，它就叮叮咚咚唱起歌来。',
+  crown:       '亮闪闪的小王冠，戴上它，你就是小国王。',
+  rainbow:     '雨刚刚停，彩虹就架在两条铁轨中间，快看呀！',
+  dog:         '它每次都追着火车跑，今天它终于追赢啦！',
+  fireworks:   '不知道是谁放的烟花，每次你经过，它就亮起来。',
+  aurora:      '天空变成绿色的光，像给铁轨盖了小毯子。',
+  koi:         '铁轨下面有条小河，小锦鲤跳起来朝你摆尾巴。',
+  snowman:     '戴着列车长帽子的小雪人，正在给你敬礼呢。',
+  ghost:       '一朵会飘的小白云，跟着小火车偷偷做鬼脸。',
+  star:        '从天上掉下来的小星星，跟着汽笛声一路跑。',
+  mailbox:     '会说话的小信箱问你：今天有信要寄吗？'
 };
 
 /* ==================================================================
@@ -2484,7 +2539,7 @@ function finishGame(){
       <h1>🎊 寻宝完成</h1>
       <div class="tag">ALL TREASURES FOUND</div>
       <p style="text-align:center;color:#4f5f7d;font-size:15px;margin-bottom:14px">
-        这片荒野里的 <b>${S.totalEggs}</b> 件宝物，你都找到了。
+        铁轨边的 <b>${S.totalEggs}</b> 件宝物，你都找到了。
       </p>
       <div class="stat-grid">
         <div class="stat"><div class="v">${S.totalEggs}</div><div class="k">彩蛋总数</div></div>
@@ -3450,12 +3505,18 @@ function evGhost(k, t){
   ctx.globalCompositeOperation = 'source-over';
   ctx.globalAlpha = 0.55 * (1 - k * 0.4); ctx.fillStyle = '#dff0ff';
   ctx.beginPath();
-  ctx.moveTo(cx - u * 0.5, cy + u * 0.85); ctx.lineTo(cx - u * 0.5, cy);
-  ctx.quadraticCurveTo(cx, cy - u * 0.95, cx + u * 0.5, cy);
-  ctx.lineTo(cx + u * 0.5, cy + u * 0.85); ctx.lineTo(cx, cy + u * 0.70); ctx.closePath(); ctx.fill();
-  ctx.globalAlpha = 0.75; ctx.fillStyle = '#2a3548';
-  ctx.beginPath(); ctx.ellipse(cx - u * 0.17, cy + u * 0.05, u * 0.075, u * 0.10, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(cx + u * 0.17, cy + u * 0.05, u * 0.075, u * 0.10, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.arc(cx - u * 0.34, cy + u * 0.34, u * 0.30, Math.PI, 0);
+  ctx.arc(cx, cy - u * 0.02, u * 0.40, Math.PI, 0);
+  ctx.arc(cx + u * 0.34, cy + u * 0.34, u * 0.30, Math.PI, 0);
+  ctx.closePath(); ctx.fill();
+  ctx.globalAlpha = 0.9; ctx.fillStyle = '#5a7ea8';
+  ctx.beginPath(); ctx.arc(cx - u * 0.15, cy + u * 0.04, u * 0.075, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(cx + u * 0.15, cy + u * 0.04, u * 0.075, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#5a7ea8'; ctx.lineWidth = Math.max(1, u * 0.06); ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.arc(cx, cy + u * 0.14, u * 0.16, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+  ctx.globalAlpha = 0.5; ctx.fillStyle = '#ffb3c1';
+  ctx.beginPath(); ctx.arc(cx - u * 0.40, cy + u * 0.16, u * 0.09, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(cx + u * 0.40, cy + u * 0.16, u * 0.09, 0, Math.PI * 2); ctx.fill();
 }
 function evStar(k, t){
   const prog = Math.min(1, k / 0.55);
@@ -3679,7 +3740,7 @@ function closeEggCard(){
   if (S.running) setTimeout(() => runFlowQueue(), wasPreview ? 60 : 180);
 }
 
-const SRC_GROUP = { '撞碎路障':'crate', '荒野宝箱':'box', '发现宝箱':'box', '隐藏事件':'event', '来自图鉴':null };
+const SRC_GROUP = { '撞碎路障':'crate', '发现宝箱':'box', '隐藏事件':'event', '来自图鉴':null };
 function eggGroup(e){
   const real = S.collectedSrc && S.collectedSrc[e.id];
   return (real && SRC_GROUP[real]) ? SRC_GROUP[real] : e.from;
@@ -3691,7 +3752,7 @@ function openGallery(){
   document.getElementById('galCnt').textContent = gotSet.size + ' / ' + S.totalEggs;
   const groups = [
     ['crate', '🚧 撞碎路障掉落'],
-    ['box',   '📦 荒野宝箱'],
+    ['box',   '📦 宝箱里的礼物'],
     ['event', '✨ 岔路隐藏事件']
   ];
   let html = '';
