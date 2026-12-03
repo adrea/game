@@ -406,6 +406,31 @@
             animation: pulse 1s infinite alternate;
         }
 
+        /* 胜利结算卡片（跑满终点触发） */
+        .win-card {
+            border-color: #ffd76a;
+            background: linear-gradient(180deg, #4a340e 0%, #2b1d07 100%);
+            animation: winPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .win-emoji {
+            font-size: 3.2rem;
+            line-height: 1;
+            margin-bottom: 8px;
+            filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.6));
+            animation: winBounce 0.9s ease-in-out infinite alternate;
+        }
+
+        @keyframes winPop {
+            from { transform: scale(0.6) rotate(-4deg); opacity: 0; }
+            to   { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+
+        @keyframes winBounce {
+            from { transform: translateY(0) rotate(-8deg); }
+            to   { transform: translateY(-10px) rotate(8deg); }
+        }
+
         @keyframes pulse {
             from { transform: scale(1); }
             to { transform: scale(1.08); }
@@ -587,7 +612,7 @@
                     <!-- 距离 -->
                     <div class="badge">
                         <div>
-                            <div class="stat-label">距离</div>
+                            <div class="stat-label">距离 · 🏁1500m</div>
                             <div class="stat-value"><span id="distance-display">0</span>m</div>
                         </div>
                     </div>
@@ -669,6 +694,10 @@
                     <span class="key-cap">🪙 捡金币</span>
                     <span>攒多多的分数</span>
                 </div>
+                <div class="guide-item">
+                    <span class="key-cap">🏁 跑到 1500m</span>
+                    <span>冲过终点就赢啦</span>
+                </div>
             </div>
 
             <button id="start-btn" class="primary-btn">开始探险</button>
@@ -715,6 +744,38 @@
 
             <button id="retry-btn" class="primary-btn">再来一局</button>
             <button id="home-btn-over" class="secondary-btn">🏠 回乐园</button>
+        </div>
+    </div>
+
+    <!-- 胜利结算界面（跑满 1500m 冲过终点触发） -->
+    <div id="win-modal" class="modal-overlay interactive hidden">
+        <div class="stone-card win-card">
+            <div class="win-emoji">🏆</div>
+            <div id="win-new-record-tag" class="new-record-badge hidden">🎉 刷新历史最高分！</div>
+            <h2 class="game-title" style="font-size: 2rem;">抵达终点啦！</h2>
+            <div class="game-subtitle">小探险家跑完了整段神庙之旅 🎊</div>
+
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-label">本局得分（含通关奖励）</div>
+                    <div class="val" id="win-final-score">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">奔跑距离</div>
+                    <div class="val"><span id="win-final-distance">0</span>m</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">收集金币</div>
+                    <div class="val">🪙 <span id="win-final-coins">0</span></div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">历史最高</div>
+                    <div class="val" id="win-final-high-score">0</div>
+                </div>
+            </div>
+
+            <button id="win-retry-btn" class="primary-btn">再闯一次</button>
+            <button id="win-home-btn" class="secondary-btn">🏠 回乐园</button>
         </div>
     </div>
 </div>
@@ -824,6 +885,17 @@ class SoundSystem {
         });
     }
 
+    // 胜利号角：上行音阶 + 明亮收尾和弦
+    playVictory() {
+        const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51]; // C5 E5 G5 C6 E6
+        notes.forEach((n, i) => {
+            this.playTone(n, n, 0.16, 'triangle', 0.16, i * 0.09);
+        });
+        [523.25, 659.25, 783.99, 1046.50].forEach((n) => {
+            this.playTone(n, n, 0.7, 'sine', 0.1, 0.52);
+        });
+    }
+
     // 轻快神秘的古代神庙节奏旋律（D 小调 / 阿拉伯五声音阶风味）
     startBgm() {
         if (this.muted || this.isPlayingBgm) return;
@@ -892,7 +964,9 @@ const EASY = {
     jumpBuffer: 0.25,    // 跳跃缓冲：提前按也算数（原 0.13）
     invincible: 2.5,     // 受击后无敌时长（原 1.5）
     obstacleRate: 0.42,  // 只有 42% 路段放地刺，其余全是金币
-    spikeHeight: 18      // 地刺更矮，随手一跳就能过（原 26）
+    spikeHeight: 18,     // 地刺更矮，随手一跳就能过（原 26）
+    winDistance: 1500,   // 跑满 1500m 冲过终点旗门，触发胜利动画
+    winBonus: 500        // 通关奖励分
 };
 
 // ============================================================================
@@ -1401,7 +1475,7 @@ class TempleAdventureGame {
         this.logicalWidth = 850;
         this.groundY = 365;
 
-        this.state = 'MENU'; // MENU, PLAYING, PAUSED, GAMEOVER
+        this.state = 'MENU'; // MENU, PLAYING, PAUSED, GAMEOVER, WIN
         this.score = 0;
         this.coins = 0;
         this.distance = 0;
@@ -1415,6 +1489,7 @@ class TempleAdventureGame {
         this.shakeTimer = 0;
         this.shakeIntensity = 0;
         this.rotateDismissed = false;
+        this.winFxTime = 0; // 胜利庆祝动画计时
 
         // 道具剩余时间（秒）
         this.powerups = {
@@ -1521,6 +1596,10 @@ class TempleAdventureGame {
             this.requestLandscapeFullscreen();
             this.startGame();
         });
+        document.getElementById('win-retry-btn').addEventListener('click', () => {
+            this.requestLandscapeFullscreen();
+            this.startGame();
+        });
         document.getElementById('resume-btn').addEventListener('click', () => this.togglePause());
         document.getElementById('restart-from-pause-btn').addEventListener('click', () => this.startGame());
         document.getElementById('pause-btn').addEventListener('click', () => this.togglePause());
@@ -1596,7 +1675,7 @@ class TempleAdventureGame {
                 e.preventDefault();
                 if (this.state === 'PLAYING') {
                     this.player.bufferJump();
-                } else if (this.state === 'MENU' || this.state === 'GAMEOVER') {
+                } else if (this.state === 'MENU' || this.state === 'GAMEOVER' || this.state === 'WIN') {
                     this.startGame();
                 }
             } else if (code === 'ArrowDown' || code === 'KeyS') {
@@ -1706,6 +1785,7 @@ class TempleAdventureGame {
         document.getElementById('start-modal').classList.add('hidden');
         document.getElementById('pause-modal').classList.add('hidden');
         document.getElementById('gameover-modal').classList.add('hidden');
+        document.getElementById('win-modal').classList.add('hidden');
         document.getElementById('landscape-controls').classList.remove('hidden');
 
         this.updateHUD();
@@ -1756,6 +1836,102 @@ class TempleAdventureGame {
 
         this.updateHighScoreUI();
         document.getElementById('gameover-modal').classList.remove('hidden');
+    }
+
+    // ========================================================================
+    // 胜利结算：跑满 1500m 冲过终点旗门触发
+    // ========================================================================
+    victory() {
+        if (this.state === 'WIN') return;
+        this.state = 'WIN';
+        this.winFxTime = 0;
+        sound.stopBgm();
+        sound.playVictory();
+
+        // 通关奖励分
+        this.score += EASY.winBonus;
+        this.updateHUD();
+
+        // 冲线瞬间烟花
+        const px = this.player.x + this.player.width / 2;
+        this.spawnParticles(px, this.player.y, 30, '#ffd54f', 'spark');
+        this.spawnParticles(px + 70, this.player.y - 40, 24, '#ff5252', 'spark');
+        this.spawnParticles(px - 60, this.player.y - 30, 24, '#40c4ff', 'spark');
+        this.addFloatingText(px, this.player.y - 80, '🏁 抵达终点！', '#ffe082');
+        this.shakeTimer = 0.3;
+        this.shakeIntensity = 8;
+
+        // 主角切换成地面奔跑姿态，交给庆祝动画接管
+        this.player.isGrounded = true;
+        this.player.flipAngle = 0;
+        this.player.squashX = 1;
+        this.player.squashY = 1;
+
+        // 先让庆祝画面演一会儿，再弹出结算面板
+        setTimeout(() => {
+            if (this.state === 'WIN') this.showWinModal();
+        }, 1800);
+    }
+
+    // 胜利庆祝期间：主角原地开心跳 + 金色彩带雨，其余逻辑冻结
+    updateWinFx(dt) {
+        this.winFxTime += dt;
+
+        // 主角庆祝小跳（纯动画，不参与碰撞）
+        const bounce = Math.abs(Math.sin(this.winFxTime * 5.5)) * 34;
+        this.player.y = this.groundY - this.player.height - bounce;
+        this.player.runCycle += dt * 14;
+
+        // 彩带雨
+        const confettiColors = ['#ffd54f', '#ff5252', '#40c4ff', '#69f0ae', '#ffab40', '#b388ff'];
+        if (Math.random() < 0.6) {
+            this.particles.push(new Particle(
+                Math.random() * this.logicalWidth,
+                -10,
+                (Math.random() - 0.5) * 1.6,
+                0.5 + Math.random() * 1.2,
+                3.5 + Math.random() * 3.5,
+                confettiColors[Math.floor(Math.random() * confettiColors.length)],
+                1.6 + Math.random() * 0.8,
+                0.05,
+                'spark'
+            ));
+        }
+
+        // 更新粒子与浮动文字
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+            this.particles[i].update(dt);
+            if (this.particles[i].life <= 0) this.particles.splice(i, 1);
+        }
+        for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
+            this.floatingTexts[i].update(dt);
+            if (this.floatingTexts[i].life <= 0) this.floatingTexts.splice(i, 1);
+        }
+    }
+
+    showWinModal() {
+        const finalScore = Math.floor(this.score);
+        const isNewRecord = finalScore > this.highScore;
+        if (isNewRecord) {
+            this.highScore = finalScore;
+            localStorage.setItem('mini_temple_high_score', String(this.highScore));
+        }
+
+        document.getElementById('win-final-score').textContent = finalScore;
+        document.getElementById('win-final-distance').textContent = Math.floor(this.distance);
+        document.getElementById('win-final-coins').textContent = this.coins;
+        document.getElementById('win-final-high-score').textContent = this.highScore;
+
+        const tag = document.getElementById('win-new-record-tag');
+        if (isNewRecord && finalScore > 0) {
+            tag.classList.remove('hidden');
+        } else {
+            tag.classList.add('hidden');
+        }
+
+        this.updateHighScoreUI();
+        document.getElementById('landscape-controls').classList.add('hidden');
+        document.getElementById('win-modal').classList.remove('hidden');
     }
 
     updateHighScoreUI() {
@@ -1896,6 +2072,11 @@ class TempleAdventureGame {
     // 主更新逻辑
     // ========================================================================
     update(dt) {
+        // 胜利庆祝阶段：彩带雨 + 主角开心跳，其余逻辑全部冻结
+        if (this.state === 'WIN') {
+            this.updateWinFx(dt);
+            return;
+        }
         if (this.state !== 'PLAYING') return;
 
         // 道具时间递减
@@ -1927,6 +2108,12 @@ class TempleAdventureGame {
             this.zoneIndex = newZoneIdx;
             this.showZoneBanner(ZONES[this.zoneIndex]);
             sound.playZoneUp();
+        }
+
+        // 抵达终点：跑满 1500m 冲线，触发胜利动画
+        if (this.distance >= EASY.winDistance) {
+            this.victory();
+            return;
         }
 
         // 屏幕震动衰减
@@ -2260,6 +2447,9 @@ class TempleAdventureGame {
         // 6. 机关障碍物（地刺）
         this.drawObstacles(ctx);
 
+        // 6.5 终点旗门（临近 1500m 时可见）
+        this.drawFinishGate(ctx);
+
         // 7. Q 版探险家主角
         this.player.draw(ctx, this.powerups);
 
@@ -2283,6 +2473,41 @@ class TempleAdventureGame {
             ctx.restore();
         }
 
+        ctx.restore();
+    }
+
+    // 终点旗门：黑白方格横幅 + 旗杆 + 上下飘动的「终点」标牌
+    drawFinishGate(ctx) {
+        const gateWorldX = EASY.winDistance * 42 + 140; // 比终点线提前约 3m，让小探险家从旗门中冲过
+        const gateScreenX = gateWorldX - this.distance * 42;
+        if (gateScreenX < -160 || gateScreenX > this.logicalWidth + 160) return;
+
+        ctx.save();
+        const poleTop = this.groundY - 132;
+
+        // 左右旗杆
+        ctx.fillStyle = '#8a5a2b';
+        ctx.fillRect(gateScreenX - 4, poleTop, 8, 132);
+        ctx.fillRect(gateScreenX + 46, poleTop, 8, 132);
+
+        // 黑白方格终点横幅
+        const cell = 11;
+        for (let r = 0; r < 3; r++) {
+            for (let c = 0; c < 5; c++) {
+                ctx.fillStyle = (r + c) % 2 === 0 ? '#f2f2f2' : '#222222';
+                ctx.fillRect(gateScreenX + c * cell, poleTop + r * cell, cell, cell);
+            }
+        }
+
+        // 飘动的「🏁 终点」标牌
+        const bob = Math.sin(Date.now() / 260) * 4;
+        ctx.fillStyle = 'rgba(255, 213, 79, 0.95)';
+        ctx.fillRect(gateScreenX - 36, poleTop - 40 + bob, 122, 30);
+        ctx.fillStyle = '#5d4037';
+        ctx.font = '900 17px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('🏁 终点', gateScreenX + 25, poleTop - 24 + bob);
         ctx.restore();
     }
 
@@ -2546,7 +2771,7 @@ window.addEventListener('DOMContentLoaded', () => {
 /* 回乐园：统一返回游戏乐园首页 */
 (function(){
     function goHome(e){ e.preventDefault(); e.stopPropagation(); location.href = 'index.html'; }
-    ['home-btn','home-btn-start','home-btn-pause','home-btn-over'].forEach(function(id){
+    ['home-btn','home-btn-start','home-btn-pause','home-btn-over','win-home-btn'].forEach(function(id){
         var btn = document.getElementById(id);
         if(!btn) return;
         btn.addEventListener('pointerdown', goHome, true);
