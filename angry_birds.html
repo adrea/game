@@ -1221,7 +1221,7 @@ function gameStep(dt) {
       // 拖尾
       if (!b.done) {
         b.trail.push({ x: b.x, y: b.y, l: 1 });
-        if (b.trail.length > 46) b.trail.shift();
+        if (b.trail.length > 64) b.trail.shift();
       }
     }
     if (b.done && !b.dead) {
@@ -1839,19 +1839,38 @@ function drawTrajectory() {
   let px = slingBird.x, py = slingBird.y;
   let vx = dx * POWER, vy = dy * POWER;
   const dt = 1 / 60;
-  ctx.fillStyle = 'rgba(255,255,255,.85)';
-  let drawn = 0;
-  for (let i = 0; i < 80 && drawn < 22; i++) {
+  const pts = [];
+  for (let i = 0; i < 120; i++) {
     vy += GRAV * dt;
     px += vx * dt; py += vy * dt;
     if (py > GROUND - 8 || px > W) break;
-    if (i % 3 === 0) {
-      ctx.globalAlpha = 0.85 - drawn * 0.032;
-      ctx.beginPath();
-      ctx.arc(px, py, 4.2 - drawn * 0.08, 0, TAU);
-      ctx.fill();
-      drawn++;
-    }
+    pts.push({ x: px, y: py });
+  }
+  if (!pts.length) return;
+  // 底层连续虚线：增强"线条"感
+  ctx.save();
+  ctx.setLineDash([3, 16]);
+  ctx.lineCap = 'round';
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = 'rgba(255,255,255,.5)';
+  ctx.beginPath();
+  ctx.moveTo(slingBird.x, slingBird.y);
+  for (const p of pts) ctx.lineTo(p.x, p.y);
+  ctx.stroke();
+  ctx.restore();
+  // 亮黄面包屑圆点 + 深色描边：蓝天、白云、草地都看得清
+  const total = Math.min(30, Math.floor(pts.length / 4));
+  for (let d = 0; d < total; d++) {
+    const p = pts[(d + 1) * 4 - 1];
+    const k = 1 - d / total;
+    ctx.globalAlpha = 0.55 + k * 0.45;
+    ctx.fillStyle = '#ffd54f';
+    ctx.strokeStyle = 'rgba(92,45,10,.95)';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 3.2 + k * 2.8, 0, TAU);
+    ctx.fill();
+    ctx.stroke();
   }
   ctx.globalAlpha = 1;
 }
@@ -1962,14 +1981,17 @@ function drawWorld() {
   }
   // 猪
   for (const b of bodies) if (b.isPig && !b.dead) drawPig(b);
-  // 小鸟轨迹
+  // 小鸟轨迹：小鸟颜色 + 白色描边，更醒目
   for (const b of activeBirds) {
+    ctx.fillStyle = (BIRD_DEFS[b.birdType] || BIRD_DEFS.red).body;
+    ctx.strokeStyle = 'rgba(255,255,255,.85)';
+    ctx.lineWidth = 2;
     for (const t of b.trail) {
-      ctx.globalAlpha = t.l * 0.4;
-      ctx.fillStyle = '#fff';
+      ctx.globalAlpha = t.l * 0.65;
       ctx.beginPath();
-      ctx.arc(t.x, t.y, 3.2 * t.l + 1, 0, TAU);
+      ctx.arc(t.x, t.y, 2 + t.l * 3.6, 0, TAU);
       ctx.fill();
+      ctx.stroke();
     }
     ctx.globalAlpha = 1;
   }
