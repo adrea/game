@@ -1160,9 +1160,6 @@ let tWorld = 0;
 let dragging = false, dragPos = null, dragStartPos = null, dragPointerId = null;
 let dragOffset = { x: 0, y: 0 };
 let launchedOnce = false;
-let lastShotTrail = [];        // 上一发小鸟飞行残影（方便对比调角度）
-let curShotTrail = [];
-let shotSampleT = 0;
 let pendingTimers = [];
 let hudCache = { level: '', score: -1, remain: -1, tip: '' };
 
@@ -1254,7 +1251,6 @@ function buildLevel(idx) {
   cancelDrag();
   bodies = []; particles = []; popups = [];
   activeBirds = []; slingBird = null;
-  lastShotTrail = []; curShotTrail = []; shotSampleT = 0;
   score = 0;
   winPending = false; slowmoT = 0; winDelayT = 0;
   winBonusCount = 0; winBonusIdx = 0; winBonusT = 0;
@@ -1456,14 +1452,6 @@ function gameStep(dt) {
       const sp = Math.hypot(b.vx, b.vy);
       if (sp < 50) b.restT += dt; else b.restT = 0;
       if (b.restT > 1.0 || b.age > 9 || b.x > W + 160 || b.x < -160 || b.y > H + 160) b.done = true;
-      // 采样主鸟撞击前的飞行残影轨迹
-      if (b === activeBirds[0] && !b.firstHit && curShotTrail.length < 44) {
-        shotSampleT += dt;
-        if (shotSampleT >= 0.042) {
-          shotSampleT = 0;
-          curShotTrail.push({ x: b.x, y: b.y });
-        }
-      }
       // 黑鸟引信
       if (b.birdType === 'black' && b.firstHit && !b.usedAbility) {
         if (b.fuseT < 0) { b.fuseT = 0.85; Sound.fuse(); }
@@ -1504,7 +1492,6 @@ function gameStep(dt) {
   if (state === 'playing' && !winPending && !slingBird && activeBirds.length === 0 && queue.length > 0) {
     nextBirdT -= dt;
     if (nextBirdT <= 0) {
-      if (curShotTrail.length > 2) lastShotTrail = curShotTrail.slice();
       loadNextBird(false);
       nextBirdT = 0.45;
     }
@@ -1747,8 +1734,6 @@ function releaseSling() {
   slingBird.invI = slingBird.invID;
   slingBird.vx = dx * POWER; slingBird.vy = dy * POWER;
   slingBird.launched = true; slingBird.age = 0;
-  curShotTrail = [{ x: slingBird.x, y: slingBird.y }];
-  shotSampleT = 0;
   activeBirds.push(slingBird);
   slingBird = null;
   Sound.launch();
@@ -2341,23 +2326,6 @@ function drawWaitingBirds() {
   }
 }
 
-function drawLastShotTrail() {
-  if (!lastShotTrail.length) return;
-  ctx.save();
-  ctx.fillStyle = 'rgba(255,255,255,.55)';
-  ctx.strokeStyle = 'rgba(29,53,87,.22)';
-  ctx.lineWidth = 1.5;
-  for (let i = 0; i < lastShotTrail.length; i++) {
-    const p = lastShotTrail[i];
-    const rad = i % 2 === 0 ? 4.2 : 2.8;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, rad, 0, TAU);
-    ctx.fill();
-    ctx.stroke();
-  }
-  ctx.restore();
-}
-
 function drawTrajectory() {
   if (!dragging || !slingBird) return;
   const dx = SLING.anchor.x - slingBird.x, dy = SLING.anchor.y - slingBird.y;
@@ -2535,8 +2503,6 @@ function renderPose(b, alpha) {
 
 function drawWorld(interpAlpha) {
   drawDynamicSky();
-  // 上一发残影轨迹
-  drawLastShotTrail();
   // 排队小鸟
   drawWaitingBirds();
   drawSlingPart(false);
