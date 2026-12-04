@@ -743,6 +743,45 @@
     });
   }
 
+  /* ==================== 3.1 积木名称语音播报 ==================== */
+  let speechTimer = null;
+
+  function stopBlockSpeech() {
+    if (speechTimer) {
+      clearTimeout(speechTimer);
+      speechTimer = null;
+    }
+    if ('speechSynthesis' in window) {
+      try { window.speechSynthesis.cancel(); } catch (_) {}
+    }
+  }
+
+  function speakBlockName(piece) {
+    if (state.muted || !piece || !('speechSynthesis' in window)) return;
+    stopBlockSpeech();
+
+    // 稍等片刻，避免和选中的“叮”声叠在一起，让发音更清楚
+    speechTimer = setTimeout(() => {
+      speechTimer = null;
+      if (state.muted) return;
+      try {
+        const synth = window.speechSynthesis;
+        const utter = new SpeechSynthesisUtterance(piece.label);
+        utter.lang = 'zh-CN';
+        utter.rate = 0.85;   // 放慢一点，方便 5 岁孩子听清
+        utter.pitch = 1.1;
+        utter.volume = 1;
+
+        const voices = synth.getVoices ? synth.getVoices() : [];
+        const zhVoice = voices.find((v) => /^zh[-_]?CN/i.test(v.lang))
+          || voices.find((v) => /^zh/i.test(v.lang));
+        if (zhVoice) utter.voice = zhVoice;
+
+        synth.speak(utter);
+      } catch (_) {}
+    }, 90);
+  }
+
   /* ==================== 4. Canvas 粒子庆祝 ==================== */
   const fxCanvas = document.getElementById('fxCanvas');
   const fxCtx = fxCanvas.getContext('2d');
@@ -1167,6 +1206,7 @@
       renderPuzzleTray();
       if (state.selectedPieceId) {
         statusPill.textContent = `已选中「${piece.label}」，请点击画板上对应的虚线框！`;
+        speakBlockName(piece);
       }
       return;
     }
@@ -1204,6 +1244,7 @@
     state.usedPieceIds.add(pieceId);
     state.placedIds.add(slot.id);
     state.selectedPieceId = null;
+    stopBlockSpeech();
     playSnapSound();
 
     const pt = svgToClientPoint(slot.cx, slot.cy);
@@ -1315,6 +1356,7 @@
 
   function resetCurrentPuzzle() {
     hideToast();
+    stopBlockSpeech();
     state.placedIds.clear();
     state.usedPieceIds.clear();
     state.selectedPieceId = null;
@@ -1335,6 +1377,7 @@
 
   function switchMode(newMode) {
     hideToast();
+    stopBlockSpeech();
     state.mode = newMode;
     document.querySelectorAll('.mode-btn').forEach((b) => {
       b.classList.toggle('active', b.dataset.mode === newMode);
@@ -1366,7 +1409,9 @@
   muteBtn.addEventListener('click', () => {
     state.muted = !state.muted;
     muteBtn.textContent = state.muted ? '🔇' : '🔊';
-    if (!state.muted) {
+    if (state.muted) {
+      stopBlockSpeech();
+    } else {
       ensureAudio();
       playNote(587.33, 0.14, 'triangle', 0.24);
     }
@@ -1386,6 +1431,7 @@
     if (matchingPiece) {
       state.selectedPieceId = matchingPiece.id;
       renderPuzzleTray();
+      speakBlockName(matchingPiece);
     }
     playNote(659.25, 0.16, 'sine', 0.24);
     statusPill.textContent = `提示：已帮你选中「${nextSlot.label}」，点亮黄色的虚线框就放进去啦！`;
