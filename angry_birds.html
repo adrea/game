@@ -99,8 +99,8 @@
     border: 5px solid #ffd166;
     box-shadow: 0 14px 40px rgba(0,0,0,.28);
     padding: 24px 28px;
-    max-width: min(92vw, 640px);
-    width: min(92vw, 640px);
+    max-width: min(92vw, 680px);
+    width: min(92vw, 680px);
     text-align: center;
     animation: panelPop .4s ease-out;
     max-height: 92vh; overflow-y: auto;
@@ -128,18 +128,18 @@
   .panel .tip { font-size: clamp(13px, 3vw, 16px); color: #8d6e63; font-weight: 600; margin: 10px 0 2px; line-height: 1.5; }
 
   .levels {
-    display: grid; grid-template-columns: repeat(3, 1fr);
-    gap: 12px; margin: 16px 0 6px;
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 10px; margin: 14px 0 6px;
   }
   .lv-btn {
     border: 3px solid #4cc9f0; border-radius: 20px;
     background: #e1f5fe; color: #1d3557;
-    font-size: clamp(15px, 3.6vw, 19px); font-weight: 800;
-    padding: 12px 6px 9px; cursor: pointer;
+    font-size: clamp(14px, 3.2vw, 18px); font-weight: 800;
+    padding: 10px 6px 8px; cursor: pointer;
     box-shadow: 0 5px 0 rgba(29,53,87,.16);
     transition: transform .1s;
     line-height: 1.25;
-    min-height: 76px;
+    min-height: 74px;
   }
   .lv-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(29,53,87,.16); }
   .lv-btn .lv-name { display: block; font-size: clamp(11px, 2.5vw, 13px); color: #457b9d; font-weight: 700; margin-top: 2px; }
@@ -203,6 +203,7 @@
     .hud { top: calc(6px + env(safe-area-inset-top)); }
     .pill { font-size: 12px; padding: 3px 8px; }
     .icon-btn { width: 44px; height: 44px; font-size: 18px; }
+    .levels { grid-template-columns: repeat(3, 1fr); }
   }
 
   /* ============================================================
@@ -268,7 +269,7 @@
   <div class="panel">
     <h1>🐦 愤怒的小鸟</h1>
     <p class="subtitle">弹弓大作战 · 打倒绿皮猪！</p>
-    <div class="menu-meta" id="menuMeta">⭐ 0 / 18</div>
+    <div class="menu-meta" id="menuMeta">⭐ 0 / 33</div>
     <div class="levels" id="levelGrid"></div>
     <p class="tip">在弹弓旁按住往后拉，松手发射，轰塌城堡！<br />飞行中点屏幕发动特技：黄鸟冲刺 · 蓝鸟分身 · 黑鸟爆炸</p>
   </div>
@@ -1130,7 +1131,7 @@ const LEVELS = [
     pigs: [pig(860, GROUND - 22), pig(860, TOP2 - 22), pig(860, TOP4 - 22), pig(860, TOP6 - 22)]
   },
   {
-    name: '绿皮猪大本营', tip: '最终决战！用上每只小鸟的看家本领吧！',
+    name: '绿皮猪大本营', tip: '攻破绿皮猪大本营！用上每只小鸟的看家本领吧！',
     birds: ['red', 'blue', 'yellow', 'black', 'red'], s2: 26000, s3: 42000,
     blocks: [
       post(680), post(800), beam(740, 'wood', 160, Y2),
@@ -1140,6 +1141,102 @@ const LEVELS = [
       post(965, 'stone', 110, Y3), post(1055, 'stone', 110, Y3), beam(1010, 'stone', 130, Y4)
     ],
     pigs: [pig(740, GROUND - 22), pig(740, TOP2 - 22), pig(975, GROUND - 22), pig(1045, GROUND - 22), pig(1010, TOP2 - 30, 30)]
+  },
+  {
+    name: '多米诺长廊', tip: '像推多米诺骨牌一样，撞倒第一根石柱引发连锁倒塌！',
+    birds: ['red', 'yellow', 'blue', 'red'], s2: 26000, s3: 40000,
+    blocks: [
+      post(575, 'stone', 170),
+      post(655, 'wood', 110), post(715, 'wood', 110), beam(685, 'wood', 90, Y2),
+      post(662, 'ice', 110, Y3), post(708, 'ice', 110, Y3), beam(685, 'wood', 82, Y4),
+      post(795, 'wood', 110), post(855, 'wood', 110), beam(825, 'wood', 90, Y2),
+      post(802, 'ice', 110, Y3), post(848, 'ice', 110, Y3), beam(825, 'wood', 82, Y4),
+      post(935, 'wood', 110), post(995, 'wood', 110), beam(965, 'wood', 90, Y2),
+      post(942, 'ice', 110, Y3), post(988, 'ice', 110, Y3), beam(965, 'wood', 82, Y4),
+      post(1055, 'ice', 110), post(1115, 'ice', 110), beam(1085, 'wood', 88, Y2)
+    ],
+    pigs: [
+      pig(685, TOP4 - 22), pig(825, TOP4 - 22), pig(965, TOP4 - 22),
+      pig(1085, TOP2 - 22), pig(895, GROUND - 22)
+    ]
+  },
+  {
+    name: '冰晶连桥', tip: '蓝鸟分身击碎冰桥，让重石块砸下去一网打尽！',
+    birds: ['blue', 'yellow', 'blue', 'black'], s2: 28000, s3: 42000,
+    blocks: [
+      post(620, 'wood'), post(740, 'wood'), beam(680, 'wood', 164, Y2),
+      post(630, 'ice', 110, Y3), post(720, 'ice', 110, Y3), beam(675, 'ice', 124, Y4),
+      post(940, 'wood'), post(1060, 'wood'), beam(1000, 'wood', 164, Y2),
+      post(960, 'ice', 110, Y3), post(1050, 'ice', 110, Y3), beam(1005, 'ice', 124, Y4),
+      beam(840, 'ice', 208, TOP2 - 11),
+      cube(782, 'stone', 36, TOP2 - 22 - 18),
+      cube(898, 'stone', 36, TOP2 - 22 - 18)
+    ],
+    pigs: [
+      pig(680, GROUND - 22), pig(675, TOP2 - 22),
+      pig(840, GROUND - 22), pig(840, TOP2 - 22 - 22),
+      pig(1000, GROUND - 22), pig(1005, TOP2 - 22)
+    ]
+  },
+  {
+    name: '石盾掩体', tip: '前方有厚石墙挡路！用黑鸟炸开缺口，或高抛越过墙顶！',
+    birds: ['black', 'blue', 'yellow', 'black', 'red'], s2: 28000, s3: 42000,
+    blocks: [
+      post(602, 'stone', 110), post(638, 'stone', 110), beam(620, 'stone', 76, Y2),
+      post(606, 'stone', 90, TOP2 - 45), post(634, 'stone', 90, TOP2 - 45), beam(620, 'stone', 64, TOP2 - 90 - 11),
+      post(770, 'wood'), post(890, 'wood'), beam(830, 'wood', 150, Y2),
+      post(785, 'ice', 110, Y3), post(875, 'ice', 110, Y3), beam(830, 'ice', 120, Y4),
+      post(950, 'wood'), post(1070, 'stone'), beam(1010, 'wood', 150, Y2),
+      post(965, 'wood', 110, Y3), post(1055, 'wood', 110, Y3), beam(1010, 'ice', 120, Y4)
+    ],
+    pigs: [
+      pig(700, GROUND - 22),
+      pig(830, GROUND - 22), pig(830, TOP2 - 22),
+      pig(1010, GROUND - 22), pig(1010, TOP2 - 22)
+    ]
+  },
+  {
+    name: '金字塔神殿', tip: '三层金字塔藏着大猪王！瞄准薄弱处让神殿整座坍塌！',
+    birds: ['blue', 'yellow', 'black', 'yellow', 'black'], s2: 34000, s3: 50000,
+    blocks: [
+      post(650, 'stone'), post(750, 'wood'), beam(700, 'wood', 130, Y2),
+      post(800, 'wood'), post(940, 'wood'), beam(870, 'stone', 170, Y2),
+      post(990, 'wood'), post(1090, 'stone'), beam(1040, 'wood', 130, Y2),
+      post(720, 'ice', 110, Y3), post(845, 'wood', 110, Y3), beam(782, 'wood', 152, Y4),
+      post(895, 'wood', 110, Y3), post(1020, 'ice', 110, Y3), beam(958, 'wood', 152, Y4),
+      post(812, 'ice', 100, TOP4 - 50), post(928, 'ice', 100, TOP4 - 50),
+      beam(870, 'ice', 150, TOP4 - 100 - 11),
+      cube(870, 'wood', 34, TOP4 - 122 - 17)
+    ],
+    pigs: [
+      pig(700, GROUND - 22), pig(870, GROUND - 30, 30), pig(1040, GROUND - 22),
+      pig(782, TOP2 - 22), pig(958, TOP2 - 22),
+      pig(870, TOP4 - 22)
+    ]
+  },
+  {
+    name: '猪王终极要塞', tip: '终极决战！先破前哨与冰笼，再轰塌猪王三层大城堡！',
+    birds: ['blue', 'yellow', 'black', 'yellow', 'black', 'red'], s2: 40000, s3: 58000,
+    blocks: [
+      post(595, 'wood'), post(685, 'wood'), beam(640, 'wood', 120, Y2),
+      post(605, 'ice', 110, Y3), post(675, 'ice', 110, Y3), beam(640, 'ice', 100, Y4),
+      post(745, 'ice', 80, GROUND - 40), post(825, 'ice', 80, GROUND - 40),
+      beam(785, 'ice', 106, GROUND - 80 - 11),
+      cube(785, 'stone', 40, GROUND - 102 - 20),
+      post(885, 'stone'), post(1000, 'stone'), post(1115, 'stone'),
+      beam(1000, 'stone', 256, Y2),
+      post(915, 'wood', 110, Y3), post(1085, 'wood', 110, Y3),
+      beam(1000, 'wood', 204, Y4),
+      post(950, 'ice', 90, TOP4 - 45), post(1050, 'ice', 90, TOP4 - 45),
+      beam(1000, 'ice', 134, TOP4 - 90 - 11)
+    ],
+    pigs: [
+      pig(640, GROUND - 22), pig(640, TOP2 - 22),
+      pig(785, GROUND - 22),
+      pig(942, GROUND - 22), pig(1058, GROUND - 22),
+      pig(1000, TOP2 - 30, 30),
+      pig(1000, TOP4 - 22)
+    ]
   }
 ];
 
@@ -1211,8 +1308,17 @@ const ABILITY_TIP = {
 
 /* ---------------- 进度存档 ---------------- */
 function loadProgress() {
-  try { return JSON.parse(localStorage.getItem('ab_progress')) || { unlocked: 1, stars: [], best: [] }; }
-  catch (e) { return { unlocked: 1, stars: [], best: [] }; }
+  let p;
+  try { p = JSON.parse(localStorage.getItem('ab_progress')); } catch (e) { p = null; }
+  if (!p || typeof p !== 'object') return { unlocked: 1, stars: [], best: [] };
+  p.stars = Array.isArray(p.stars) ? p.stars : [];
+  p.best = Array.isArray(p.best) ? p.best : [];
+  p.unlocked = Math.max(1, Number(p.unlocked) || 1);
+  // 若玩家此前已通关旧末关（如第6关），新增关卡后自动解锁下一关
+  for (let i = 0; i < LEVELS.length; i++) {
+    if ((p.stars[i] || 0) > 0) p.unlocked = Math.max(p.unlocked, Math.min(i + 2, LEVELS.length));
+  }
+  return p;
 }
 function saveProgress(p) {
   try { localStorage.setItem('ab_progress', JSON.stringify(p)); } catch (e) { /* noop */ }
