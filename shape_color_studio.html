@@ -758,28 +758,40 @@
 
   function speakBlockName(piece) {
     if (state.muted || !piece || !('speechSynthesis' in window)) return;
-    stopBlockSpeech();
 
-    // 稍等片刻，避免和选中的“叮”声叠在一起，让发音更清楚
-    speechTimer = setTimeout(() => {
-      speechTimer = null;
-      if (state.muted) return;
-      try {
-        const synth = window.speechSynthesis;
-        const utter = new SpeechSynthesisUtterance(piece.label);
-        utter.lang = 'zh-CN';
-        utter.rate = 0.85;   // 放慢一点，方便 5 岁孩子听清
-        utter.pitch = 1.1;
-        utter.volume = 1;
+    try {
+      const synth = window.speechSynthesis;
+      const utter = new SpeechSynthesisUtterance(piece.label);
+      utter.lang = 'zh-CN';
+      utter.rate = 0.85;   // 放慢一点，方便 5 岁孩子听清
+      utter.pitch = 1.1;
+      utter.volume = 1;
 
-        const voices = synth.getVoices ? synth.getVoices() : [];
-        const zhVoice = voices.find((v) => /^zh[-_]?CN/i.test(v.lang))
-          || voices.find((v) => /^zh/i.test(v.lang));
-        if (zhVoice) utter.voice = zhVoice;
+      const voices = synth.getVoices ? synth.getVoices() : [];
+      const zhVoice = voices.find((v) => /^zh[-_]?CN/i.test(v.lang))
+        || voices.find((v) => /^zh/i.test(v.lang));
+      if (zhVoice) utter.voice = zhVoice;
 
-        synth.speak(utter);
-      } catch (_) {}
-    }, 90);
+      const startSpeaking = () => {
+        if (state.muted) return;
+        try { synth.speak(utter); } catch (_) {}
+      };
+
+      // 首次触摸立即播报，保留用户手势；若上一句还在播，先取消再稍后播新名称
+      if (synth.speaking || synth.pending) {
+        if (speechTimer) {
+          clearTimeout(speechTimer);
+          speechTimer = null;
+        }
+        synth.cancel();
+        speechTimer = setTimeout(() => {
+          speechTimer = null;
+          startSpeaking();
+        }, 80);
+      } else {
+        startSpeaking();
+      }
+    } catch (_) {}
   }
 
   /* ==================== 4. Canvas 粒子庆祝 ==================== */
@@ -1146,6 +1158,7 @@
   let didMove = false;
 
   function startDrag(piece, e) {
+    speakBlockName(piece);
     state.dragging = { piece, pointerId: e.pointerId };
     dragStartPos = { x: e.clientX, y: e.clientY };
     didMove = false;
@@ -1206,7 +1219,6 @@
       renderPuzzleTray();
       if (state.selectedPieceId) {
         statusPill.textContent = `已选中「${piece.label}」，请点击画板上对应的虚线框！`;
-        speakBlockName(piece);
       }
       return;
     }
@@ -1244,7 +1256,6 @@
     state.usedPieceIds.add(pieceId);
     state.placedIds.add(slot.id);
     state.selectedPieceId = null;
-    stopBlockSpeech();
     playSnapSound();
 
     const pt = svgToClientPoint(slot.cx, slot.cy);
