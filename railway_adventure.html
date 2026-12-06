@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>铁路大冒险 · Railway Adventure</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  :root {
+    --sky-top: #7dd3fc;
+    --sky-mid: #e0f2fe;
+    --meadow: #bbf7d0;
+    --ink: #432818;
+    --card-bg: rgba(255, 255, 255, 0.94);
+    --shadow-soft: 0 8px 22px rgba(67, 40, 24, 0.13);
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 56%, var(--meadow) 100%);
+    color: var(--ink);
+  }
+
+  #fxCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 40;
+  }
+
+  .app {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: clamp(6px, 1.2vh, 12px) clamp(8px, 1.8vw, 18px);
+    gap: clamp(6px, 1vh, 10px);
+  }
+
+  /* 顶部栏 */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    flex: 0 0 auto;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--card-bg);
+    padding: 6px 14px;
+    border-radius: 999px;
+    box-shadow: 0 4px 0 rgba(67, 40, 24, 0.12);
+  }
+
+  .brand-title {
+    font-size: clamp(16px, 2.1vw, 22px);
+    font-weight: 800;
+    color: #5c3317;
+    white-space: nowrap;
+  }
+
+  .top-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .star-badge {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: #fffbeb;
+    border: 2px solid #fbbf24;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: clamp(14px, 1.6vw, 16px);
+    font-weight: 800;
+    color: #b45309;
+    box-shadow: 0 3px 0 rgba(217, 119, 6, 0.22);
+  }
+
+  .icon-btn {
+    min-width: 48px;
+    height: 44px;
+    border: none;
+    border-radius: 999px;
+    background: var(--card-bg);
+    box-shadow: 0 4px 0 rgba(67, 40, 24, 0.14);
+    font-size: 20px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 12px;
+  }
+  .icon-btn:active { transform: translateY(3px); }
+
+  .home-btn {
+    min-height: 44px;
+    border: none;
+    border-radius: 999px;
+    background: var(--card-bg);
+    color: #5c3317;
+    font-size: clamp(13px, 1.5vw, 15px);
+    font-weight: 800;
+    padding: 8px 14px;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 0 4px 0 rgba(67, 40, 24, 0.14);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .home-btn:active { transform: translateY(3px); }
+
+  /* 工具栏 */
+  .toolbar-card {
+    background: var(--card-bg);
+    border-radius: 22px;
+    padding: clamp(5px, 0.9vh, 9px) clamp(10px, 1.5vw, 16px);
+    box-shadow: var(--shadow-soft);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    flex: 0 0 auto;
+  }
+
+  .seg-group {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: #f1f5f9;
+    padding: 4px;
+    border-radius: 999px;
+    flex-wrap: wrap;
+  }
+
+  .seg-btn {
+    min-height: 38px;
+    border: none;
+    background: transparent;
+    color: #475569;
+    font-size: clamp(12px, 1.35vw, 14px);
+    font-weight: 800;
+    padding: 5px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .seg-btn.active {
+    background: linear-gradient(180deg, #ff9f43 0%, #f97316 100%);
+    color: #fff;
+    box-shadow: 0 3px 0 #c2410c;
+  }
+  .seg-btn:active { transform: translateY(2px); }
+
+  .skin-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .skin-dot {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 3px solid #fff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+    cursor: pointer;
+    font-size: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.15s;
+  }
+  .skin-dot.active {
+    border-color: #432818;
+    transform: scale(1.14);
+  }
+
+  .action-btn {
+    min-height: 44px;
+    border: none;
+    border-radius: 999px;
+    font-size: clamp(13px, 1.45vw, 15px);
+    font-weight: 800;
+    padding: 7px 14px;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .action-btn:active { transform: translateY(2px); }
+  .btn-blue {
+    background: linear-gradient(180deg, #60a5fa 0%, #3b82f6 100%);
+    color: #fff;
+    box-shadow: 0 3px 0 #1d4ed8;
+  }
+  .btn-green {
+    background: linear-gradient(180deg, #4ade80 0%, #22c55e 100%);
+    color: #fff;
+    box-shadow: 0 3px 0 #15803d;
+  }
+  .btn-amber {
+    background: linear-gradient(180deg, #fcd34d 0%, #f59e0b 100%);
+    color: #5c3317;
+    box-shadow: 0 3px 0 #b45309;
+  }
+
+  /* 主体区：棋盘 + 控制台 */
+  .main-stage {
+    flex: 1 1 0;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr auto;
+    gap: clamp(8px, 1.2vh, 14px);
+  }
+
+  @media (min-width: 820px) and (min-aspect-ratio: 105/100) {
+    .main-stage {
+      grid-template-columns: 1fr 270px;
+      grid-template-rows: 1fr;
+    }
+  }
+
+  .board-slot {
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .board-card {
+    background: var(--card-bg);
+    border-radius: 26px;
+    padding: clamp(5px, 0.9vw, 11px);
+    box-shadow: var(--shadow-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 4px solid #ffffff;
+    overflow: hidden;
+  }
+
+  .board-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    border-radius: 18px;
+    touch-action: manipulation;
+  }
+
+  /* 控制面板 */
+  .control-panel {
+    background: var(--card-bg);
+    border-radius: 26px;
+    padding: clamp(10px, 1.4vw, 16px);
+    box-shadow: var(--shadow-soft);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: stretch;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .players-box {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .player-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 18px;
+    background: #f8fafc;
+    border: 3px solid #e2e8f0;
+    transition: transform 0.2s, border-color 0.2s, background 0.2s;
+  }
+  .player-card.active {
+    background: #fffbeb;
+    border-color: #f59e0b;
+    transform: scale(1.03);
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.2);
+  }
+
+  .p-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
+    font-size: clamp(13px, 1.4vw, 15px);
+  }
+  .p-pos {
+    background: #fff;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 900;
+    color: #9a3412;
+    border: 2px solid #fed7aa;
+    white-space: nowrap;
+  }
+
+  .status-box {
+    background: #f0fdf4;
+    border: 2px solid #86efac;
+    border-radius: 16px;
+    padding: 8px 12px;
+    font-size: clamp(13px, 1.35vw, 15px);
+    font-weight: 800;
+    color: #166534;
+    text-align: center;
+    line-height: 1.4;
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* 超大摇骰子按钮 */
+  .dice-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .dice-btn {
+    width: clamp(112px, 15vw, 146px);
+    height: clamp(112px, 15vw, 146px);
+    border: 5px solid #fbbf24;
+    border-radius: 30px;
+    background: linear-gradient(180deg, #ffffff 0%, #fef3c7 100%);
+    box-shadow: 0 8px 0 #d97706, 0 14px 24px rgba(180, 83, 9, 0.25);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transition: transform 0.12s, box-shadow 0.12s, opacity 0.2s;
+    touch-action: manipulation;
+  }
+  .dice-btn:active:not(:disabled) {
+    transform: translateY(5px);
+    box-shadow: 0 3px 0 #d97706;
+  }
+  .dice-btn:disabled {
+    opacity: 0.65;
+    cursor: default;
+  }
+  .dice-btn.rolling {
+    animation: diceShake 0.15s infinite alternate;
+  }
+  @keyframes diceShake {
+    from { transform: rotate(-10deg) scale(1.06); }
+    to { transform: rotate(10deg) scale(1.06); }
+  }
+
+  .dice-svg {
+    width: 66px;
+    height: 66px;
+    display: block;
+  }
+
+  .dice-label {
+    font-size: 14px;
+    font-weight: 900;
+    color: #9a3412;
+  }
+
+  .legend-mini {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    font-weight: 700;
+    color: #64748b;
+  }
+
+  /* 事件弹窗（小牛挡路 / 幸运星星卡） */
+  .event-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.42);
+    z-index: 35;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .event-backdrop.hidden { display: none; }
+
+  .event-card {
+    background: #fffbeb;
+    border: 4px solid #fbbf24;
+    border-radius: 30px;
+    padding: 22px 26px;
+    max-width: 400px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 18px 40px rgba(67, 40, 24, 0.28);
+    animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes popIn {
+    from { transform: scale(0.72); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .event-icon { font-size: 58px; line-height: 1.1; margin-bottom: 6px; }
+  .event-title { font-size: 24px; font-weight: 900; color: #9a3412; margin-bottom: 8px; }
+  .event-desc { font-size: 16px; font-weight: 700; color: #78350f; margin-bottom: 16px; line-height: 1.45; }
+  .event-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+
+  .big-honk-btn {
+    min-height: 56px;
+    padding: 12px 26px;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #ff9f43 0%, #f97316 100%);
+    color: #fff;
+    font-size: 18px;
+    font-weight: 900;
+    box-shadow: 0 5px 0 #c2410c;
+    cursor: pointer;
+  }
+  .big-honk-btn:active { transform: translateY(3px); }
+
+  /* 竖屏下方控制栏横向排布，节省高度给棋盘 */
+  @media (max-width: 819px), (max-aspect-ratio: 104/100) {
+    .control-panel {
+      flex-direction: row;
+      align-items: center;
+      padding: 8px 10px;
+      gap: 10px;
+    }
+    .players-box {
+      flex: 1 1 auto;
+      min-width: 0;
+      gap: 5px;
+    }
+    .player-card {
+      padding: 5px 9px;
+      border-radius: 14px;
+    }
+    .status-box {
+      display: none;
+    }
+    .legend-mini {
+      display: none;
+    }
+    .dice-btn {
+      width: 92px;
+      height: 92px;
+      border-radius: 22px;
+      border-width: 4px;
+    }
+    .dice-svg {
+      width: 48px;
+      height: 48px;
+    }
+    .dice-label {
+      font-size: 12px;
+    }
+  }
+
+  /* 手机横屏极限紧凑适配 */
+  @media (max-height: 440px) and (orientation: landscape) {
+    .app { padding: 4px 10px; gap: 4px; }
+    .brand { padding: 4px 10px; }
+    .brand-title { font-size: 14px; }
+    .toolbar-card { padding: 4px 8px; border-radius: 16px; }
+    .seg-btn { min-height: 32px; padding: 3px 8px; font-size: 12px; }
+    .skin-dot { width: 32px; height: 32px; font-size: 14px; }
+    .action-btn, .home-btn, .icon-btn { min-height: 34px; height: 34px; font-size: 12px; padding: 4px 10px; }
+    .main-stage { grid-template-columns: 1fr 220px; grid-template-rows: 1fr; gap: 6px; }
+    .control-panel { flex-direction: column; padding: 6px 8px; gap: 6px; }
+    .status-box { min-height: 36px; padding: 4px 8px; font-size: 12px; display: flex; }
+    .legend-mini { display: none; }
+    .dice-btn { width: 82px; height: 82px; border-radius: 20px; }
+    .dice-svg { width: 42px; height: 42px; }
+    .dice-label { font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+  <canvas id="fxCanvas"></canvas>
+
+  <div id="appRoot" class="app" data-phase="IDLE">
+    <header class="topbar">
+      <div class="brand">
+        <h1 class="brand-title">🎲 铁路大冒险</h1>
+      </div>
+      <div class="top-right">
+        <button id="homeBtn" class="home-btn" aria-label="回游戏乐园">🏠 回乐园</button>
+        <div class="star-badge" title="冒险星星">
+          <span>⭐</span>
+          <span id="starCount">0</span>
+        </div>
+        <button id="muteBtn" class="icon-btn" aria-label="开关声音" title="开关声音">🔊</button>
+      </div>
+    </header>
+
+    <section class="toolbar-card">
+      <div id="modeGroup" class="seg-group" aria-label="选择对战模式">
+        <button class="seg-btn active" data-mode="1p">🤖 挑战迷糊小熊</button>
+        <button class="seg-btn" data-mode="2p">👫 亲子双人</button>
+      </div>
+
+      <div id="skinGroup" class="skin-group" aria-label="选择我的小火车"></div>
+
+      <button id="resetBtn" class="action-btn btn-blue">🔄 重新开局</button>
+    </section>
+
+    <main class="main-stage">
+      <div id="boardSlot" class="board-slot">
+        <div id="boardCard" class="board-card">
+          <svg id="boardSvg" class="board-svg" viewBox="0 0 900 600" preserveAspectRatio="xMidYMid meet" role="img" aria-label="铁路大冒险 30 格棋盘"></svg>
+        </div>
+      </div>
+
+      <aside class="control-panel">
+        <div class="players-box">
+          <div id="p1Card" class="player-card active">
+            <div class="p-info">
+              <span id="p1Badge">🚂</span>
+              <span id="p1Name">宝宝</span>
+            </div>
+            <span id="p1Pos" class="p-pos">第 1 站</span>
+          </div>
+          <div id="p2Card" class="player-card">
+            <div class="p-info">
+              <span id="p2Badge">🐻</span>
+              <span id="p2Name">迷糊小熊</span>
+            </div>
+            <span id="p2Pos" class="p-pos">第 1 站</span>
+          </div>
+        </div>
+
+        <div id="statusBox" class="status-box">轮到宝宝啦，点击大骰子出发！</div>
+
+        <div class="dice-area">
+          <button id="diceBtn" class="dice-btn" aria-label="摇骰子">
+            <svg id="diceSvg" class="dice-svg" viewBox="0 0 100 100" aria-hidden="true"></svg>
+            <span id="diceLabel" class="dice-label">点我摇骰子</span>
+          </button>
+          <div class="legend-mini">
+            <span>⚡加速高架</span>
+            <span>🍯蜂蜜滑坡</span>
+            <span>⭐幸运卡</span>
+            <span>🐮鸣笛让路</span>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- 事件弹窗（小牛 / 幸运卡 / 胜利） -->
+  <div id="eventBackdrop" class="event-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="eventTitle">
+    <div class="event-card">
+      <div id="eventIcon" class="event-icon">⭐</div>
+      <div id="eventTitle" class="event-title">幸运星星卡！</div>
+      <div id="eventDesc" class="event-desc">额外再走 2 步！</div>
+      <div id="eventActions" class="event-actions"></div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORE_KEY = 'railway_adventure_v1';
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const TOTAL_TILES = 30;
+
+  /* ==================== 1. 棋盘几何与特殊格 ==================== */
+  const SHORTCUTS = { 4: 10, 12: 19, 17: 24 };
+  const HONEY_SLIDES = { 15: 11, 26: 22 };
+  const LUCKY_STARS = new Set([7, 14, 21, 27]);
+  const SLEEPING_COWS = new Set([9, 23]);
+
+  const SKINS = [
+    { id: 'red',   name: '红蒸汽', color: '#ef4444', dark: '#b91c1c', trim: '#fde047', emoji: '🚂' },
+    { id: 'blue',  name: '闪电蓝', color: '#3b82f6', dark: '#1d4ed8', trim: '#93c5fd', emoji: '🚄' },
+    { id: 'green', name: '恐龙绿', color: '#22c55e', dark: '#15803d', trim: '#fde047', emoji: '🦖' },
+    { id: 'pink',  name: '糖果粉', color: '#ec4899', dark: '#be185d', trim: '#fbcfe8', emoji: '🍬' }
+  ];
+
+  // 1..30 蛇形坐标
+  function getTileCoord(num) {
+    const idx = num - 1;
+    const rowFromBottom = Math.floor(idx / 6);
+    const colInRow = idx % 6;
+    const col = rowFromBottom % 2 === 0 ? colInRow : 5 - colInRow;
+    return {
+      num,
+      x: 95 + col * 142,
+      y: 515 - rowFromBottom * 106
+    };
+  }
+
+  const TILES = [];
+  for (let i = 1; i <= TOTAL_TILES; i++) {
+    TILES.push(getTileCoord(i));
+  }
+
+  /* ==================== 2. 状态与集中定时器管理 ==================== */
+  const state = {
+    mode: '1p',            // '1p' | '2p'
+    skinIdx: 0,
+    phase: 'IDLE',         // 'IDLE' | 'ROLLING' | 'MOVING' | 'EVENT' | 'DONE'
+    turn: 1,               // 1 | 2
+    pos: { 1: 1, 2: 1 },
+    diceVal: 6,
+    muted: false,
+    stars: 0,
+    wins: 0,
+    gamesPlayed: 0
+  };
+
+  const timerIds = new Set();
+  const rafIds = new Set();
+
+  function setSafeTimeout(fn, ms) {
+    const id = setTimeout(() => {
+      timerIds.delete(id);
+      fn();
+    }, ms);
+    timerIds.add(id);
+    return id;
+  }
+
+  function setSafeRaf(fn) {
+    const id = requestAnimationFrame((ts) => {
+      rafIds.delete(id);
+      fn(ts);
+    });
+    rafIds.add(id);
+    return id;
+  }
+
+  function clearAllAsync() {
+    for (const id of timerIds) clearTimeout(id);
+    timerIds.clear();
+    for (const id of rafIds) cancelAnimationFrame(id);
+    rafIds.clear();
+  }
+
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (typeof parsed.stars === 'number' && parsed.stars >= 0) state.stars = parsed.stars;
+      if (typeof parsed.wins === 'number') state.wins = parsed.wins;
+      if (typeof parsed.gamesPlayed === 'number') state.gamesPlayed = parsed.gamesPlayed;
+    }
+  } catch (_) {}
+
+  function saveProgress() {
+    starCountEl.textContent = String(state.stars);
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify({
+        stars: state.stars,
+        wins: state.wins,
+        gamesPlayed: state.gamesPlayed
+      }));
+    } catch (_) {}
+  }
+
+  /* ==================== 3. Web Audio & 中文语音 ==================== */
+  let audioCtx = null;
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function playNote(freq, dur = 0.14, type = 'sine', vol = 0.2, delay = 0) {
+    if (state.muted) return;
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const t = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    osc.connect(g).connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + dur + 0.02);
+  }
+
+  function playDiceTick() {
+    playNote(380 + Math.random() * 240, 0.05, 'triangle', 0.16);
+  }
+
+  function playStepChug(stepIdx) {
+    playNote(330 + (stepIdx % 3) * 55, 0.08, 'triangle', 0.2);
+  }
+
+  function playWhistle() {
+    playNote(587.33, 0.16, 'triangle', 0.22, 0);
+    playNote(783.99, 0.28, 'triangle', 0.24, 0.1);
+  }
+
+  function playSlideDown() {
+    if (state.muted) return;
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(520, t);
+    osc.frequency.exponentialRampToValueAtTime(210, t + 0.35);
+    g.gain.setValueAtTime(0.2, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
+    osc.connect(g).connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.38);
+  }
+
+  function playWinFanfare() {
+    [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+      playNote(f, 0.3, 'triangle', 0.24, i * 0.09);
+    });
+  }
+
+  let speechTimer = null;
+  function speakText(text) {
+    if (state.muted || !text || !('speechSynthesis' in window)) return;
+    try {
+      const synth = window.speechSynthesis;
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'zh-CN';
+      utter.rate = 0.92;
+      utter.pitch = 1.1;
+      utter.volume = 1;
+      const voices = synth.getVoices ? synth.getVoices() : [];
+      const zhVoice = voices.find((v) => /^zh[-_]?CN/i.test(v.lang))
+        || voices.find((v) => /^zh/i.test(v.lang));
+      if (zhVoice) utter.voice = zhVoice;
+
+      const run = () => {
+        if (state.muted) return;
+        try { synth.speak(utter); } catch (_) {}
+      };
+      if (synth.speaking || synth.pending) {
+        if (speechTimer) { clearTimeout(speechTimer); speechTimer = null; }
+        synth.cancel();
+        speechTimer = setTimeout(() => { speechTimer = null; run(); }, 80);
+      } else {
+        run();
+      }
+    } catch (_) {}
+  }
+
+  /* ==================== 4. Canvas 粒子庆祝 ==================== */
+  const fxCanvas = document.getElementById('fxCanvas');
+  const fxCtx = fxCanvas.getContext('2d');
+  const particles = [];
+  const COLORS = ['#ff595e', '#ffca3a', '#8ac926', '#3b82f6', '#a855f7', '#ec4899'];
+
+  function resizeFx() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    fxCanvas.width = Math.floor(window.innerWidth * dpr);
+    fxCanvas.height = Math.floor(window.innerHeight * dpr);
+    fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function spawnBurst(x, y, count = 20) {
+    for (let i = 0; i < count; i++) {
+      const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+      const spd = 2.5 + Math.random() * 4.8;
+      particles.push({
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 2,
+        g: 0.14,
+        size: 7 + Math.random() * 6,
+        color: COLORS[i % COLORS.length],
+        life: 1,
+        rot: Math.random() * 6.28,
+        vrot: (Math.random() - 0.5) * 0.2
+      });
+    }
+  }
+
+  function tickFx() {
+    fxCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += p.g;
+      p.rot += p.vrot;
+      p.life -= 0.02;
+      if (p.life <= 0) {
+        particles.splice(i, 1);
+        continue;
+      }
+      fxCtx.save();
+      fxCtx.globalAlpha = p.life;
+      fxCtx.translate(p.x, p.y);
+      fxCtx.rotate(p.rot);
+      fxCtx.fillStyle = p.color;
+      fxCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+      fxCtx.restore();
+    }
+    requestAnimationFrame(tickFx);
+  }
+
+  /* ==================== 5. SVG 棋盘与骰子绘制 ==================== */
+  const boardSvg = document.getElementById('boardSvg');
+  const diceSvg = document.getElementById('diceSvg');
+  const diceBtn = document.getElementById('diceBtn');
+  const diceLabel = document.getElementById('diceLabel');
+  const appRoot = document.getElementById('appRoot');
+  const statusBox = document.getElementById('statusBox');
+  const starCountEl = document.getElementById('starCount');
+  const p1Card = document.getElementById('p1Card');
+  const p2Card = document.getElementById('p2Card');
+  const p1Badge = document.getElementById('p1Badge');
+  const p2Badge = document.getElementById('p2Badge');
+  const p1Name = document.getElementById('p1Name');
+  const p2Name = document.getElementById('p2Name');
+  const p1Pos = document.getElementById('p1Pos');
+  const p2Pos = document.getElementById('p2Pos');
+  const eventBackdrop = document.getElementById('eventBackdrop');
+  const eventIcon = document.getElementById('eventIcon');
+  const eventTitle = document.getElementById('eventTitle');
+  const eventDesc = document.getElementById('eventDesc');
+  const eventActions = document.getElementById('eventActions');
+
+  let token1Group = null;
+  let token2Group = null;
+  let floatBubbleGroup = null;
+
+  function el(tag, attrs = {}) {
+    const n = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+    return n;
+  }
+
+  function add(parent, tag, attrs = {}) {
+    const n = el(tag, attrs);
+    parent.appendChild(n);
+    return n;
+  }
+
+  function drawDiceFace(val) {
+    diceSvg.innerHTML = '';
+    add(diceSvg, 'rect', { x: 6, y: 6, width: 88, height: 88, rx: 18, fill: '#fff', stroke: '#f59e0b', 'stroke-width': 4 });
+    const dotsMap = {
+      1: [[50, 50]],
+      2: [[30, 30], [70, 70]],
+      3: [[30, 30], [50, 50], [70, 70]],
+      4: [[30, 30], [70, 30], [30, 70], [70, 70]],
+      5: [[30, 30], [70, 30], [50, 50], [30, 70], [70, 70]],
+      6: [[30, 26], [70, 26], [30, 50], [70, 50], [30, 74], [70, 74]]
+    };
+    const pts = dotsMap[val] || dotsMap[6];
+    const col = val === 1 || val === 4 ? '#ef4444' : '#1e293b';
+    const r = val === 1 ? 12 : 8.5;
+    pts.forEach(([cx, cy]) => {
+      add(diceSvg, 'circle', { cx, cy, r, fill: col });
+    });
+  }
+
+  function drawTrainToken(parent, skin, labelText) {
+    const g = add(parent, 'g', { class: 'train-token' });
+    add(g, 'ellipse', { cx: 0, cy: 17, rx: 22, ry: 7, fill: 'rgba(15,23,42,0.22)' });
+    add(g, 'rect', { x: -20, y: -12, width: 22, height: 24, rx: 5, fill: skin.color, stroke: '#fff', 'stroke-width': 2.5 });
+    add(g, 'rect', { x: 0, y: -4, width: 20, height: 16, rx: 5, fill: skin.dark, stroke: '#fff', 'stroke-width': 2.2 });
+    add(g, 'rect', { x: 9, y: -13, width: 7, height: 10, rx: 2, fill: skin.trim });
+    add(g, 'rect', { x: -15, y: -7, width: 11, height: 9, rx: 2.5, fill: '#e0f2fe' });
+    add(g, 'circle', { cx: -11, cy: 13, r: 5.5, fill: '#fde047', stroke: '#78350f', 'stroke-width': 2 });
+    add(g, 'circle', { cx: 10, cy: 13, r: 5.5, fill: '#fde047', stroke: '#78350f', 'stroke-width': 2 });
+    // 小标识圆标
+    add(g, 'rect', { x: -16, y: -27, width: 32, height: 13, rx: 6.5, fill: skin.dark, stroke: '#fff', 'stroke-width': 1.5 });
+    const txt = add(g, 'text', {
+      x: 0, y: -17.5, 'text-anchor': 'middle', fill: '#fff',
+      'font-size': 9.5, 'font-weight': 900
+    });
+    txt.textContent = labelText;
+    return g;
+  }
+
+  function getSkinP1() {
+    return SKINS[state.skinIdx];
+  }
+
+  function getSkinP2() {
+    if (state.mode === '1p') {
+      return { id: 'bear', name: '迷糊小熊', color: '#d97706', dark: '#92400e', trim: '#fef3c7', emoji: '🐻' };
+    }
+    return SKINS[(state.skinIdx + 1) % SKINS.length];
+  }
+
+  function buildBoard() {
+    boardSvg.innerHTML = '';
+
+    // 背景草地与小山装饰
+    add(boardSvg, 'rect', { x: 0, y: 0, width: 900, height: 600, rx: 22, fill: '#dcfce7' });
+    add(boardSvg, 'path', { d: 'M0 110 Q240 20 520 85 T900 50 L900 0 L0 0 Z', fill: '#bae6fd' });
+    add(boardSvg, 'ellipse', { cx: 165, cy: 165, rx: 58, ry: 22, fill: '#7dd3fc', opacity: '0.65' });
+    add(boardSvg, 'ellipse', { cx: 745, cy: 465, rx: 72, ry: 28, fill: '#7dd3fc', opacity: '0.55' });
+
+    // 连续铁轨底层路径
+    let pathD = `M ${TILES[0].x} ${TILES[0].y}`;
+    for (let i = 1; i < TILES.length; i++) {
+      const prev = TILES[i - 1];
+      const cur = TILES[i];
+      if (prev.y === cur.y) {
+        pathD += ` L ${cur.x} ${cur.y}`;
+      } else {
+        const cx = prev.x + (prev.x > 450 ? 64 : -64);
+        const cy = (prev.y + cur.y) / 2;
+        pathD += ` Q ${cx} ${cy} ${cur.x} ${cur.y}`;
+      }
+    }
+    add(boardSvg, 'path', { d: pathD, fill: 'none', stroke: '#92400e', 'stroke-width': 22, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+    add(boardSvg, 'path', { d: pathD, fill: 'none', stroke: '#fef3c7', 'stroke-width': 12, 'stroke-dasharray': '6 14', 'stroke-linecap': 'round' });
+    add(boardSvg, 'path', { d: pathD, fill: 'none', stroke: '#475569', 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+
+    // ⚡ 彩虹加速高架连线
+    for (const [fromStr, to] of Object.entries(SHORTCUTS)) {
+      const a = TILES[Number(fromStr) - 1];
+      const b = TILES[to - 1];
+      const mx = (a.x + b.x) / 2 + (a.x === b.x ? 44 : 0);
+      const my = (a.y + b.y) / 2 - 22;
+      const d = `M ${a.x} ${a.y} Q ${mx} ${my} ${b.x} ${b.y}`;
+      add(boardSvg, 'path', { d, fill: 'none', stroke: '#fbbf24', 'stroke-width': 13, 'stroke-linecap': 'round', opacity: '0.45' });
+      add(boardSvg, 'path', { d, fill: 'none', stroke: '#f59e0b', 'stroke-width': 5, 'stroke-dasharray': '10 8', 'stroke-linecap': 'round' });
+    }
+
+    // 🍯 蜂蜜滑滑坡连线
+    for (const [fromStr, to] of Object.entries(HONEY_SLIDES)) {
+      const a = TILES[Number(fromStr) - 1];
+      const b = TILES[to - 1];
+      const mx = (a.x + b.x) / 2;
+      const my = (a.y + b.y) / 2 + 26;
+      const d = `M ${a.x} ${a.y} Q ${mx} ${my} ${b.x} ${b.y}`;
+      add(boardSvg, 'path', { d, fill: 'none', stroke: '#fb923c', 'stroke-width': 11, 'stroke-linecap': 'round', opacity: '0.45' });
+      add(boardSvg, 'path', { d, fill: 'none', stroke: '#ea580c', 'stroke-width': 4, 'stroke-dasharray': '7 7', 'stroke-linecap': 'round' });
+    }
+
+    // 30 个站点圆牌
+    TILES.forEach((t) => {
+      let fill = '#ffffff';
+      let stroke = '#3b82f6';
+      let icon = '';
+      if (t.num === 1) { fill = '#dcfce7'; stroke = '#16a34a'; icon = '🏁'; }
+      else if (t.num === 30) { fill = '#fef08a'; stroke = '#eab308'; icon = '🏆'; }
+      else if (SHORTCUTS[t.num]) { fill = '#fef3c7'; stroke = '#f59e0b'; icon = '⚡'; }
+      else if (HONEY_SLIDES[t.num]) { fill = '#ffedd5'; stroke = '#f97316'; icon = '🍯'; }
+      else if (LUCKY_STARS.has(t.num)) { fill = '#f3e8ff'; stroke = '#a855f7'; icon = '⭐'; }
+      else if (SLEEPING_COWS.has(t.num)) { fill = '#ffe4e6'; stroke = '#f43f5e'; icon = '🐮'; }
+
+      const g = add(boardSvg, 'g', { transform: `translate(${t.x}, ${t.y})` });
+      add(g, 'circle', { cx: 0, cy: 3, r: 29, fill: 'rgba(15,23,42,0.12)' });
+      add(g, 'circle', { cx: 0, cy: 0, r: 28, fill, stroke, 'stroke-width': 4 });
+
+      if (icon) {
+        const numTxt = add(g, 'text', { x: 0, y: -5, 'text-anchor': 'middle', fill: '#432818', 'font-size': 15, 'font-weight': 900 });
+        numTxt.textContent = String(t.num);
+        const icoTxt = add(g, 'text', { x: 0, y: 18, 'text-anchor': 'middle', 'font-size': 17 });
+        icoTxt.textContent = icon;
+      } else {
+        const numTxt = add(g, 'text', { x: 0, y: 7, 'text-anchor': 'middle', fill: '#432818', 'font-size': 20, 'font-weight': 900 });
+        numTxt.textContent = String(t.num);
+      }
+    });
+
+    // 棋子层（先 P2 再 P1，确保 P1 在上层清晰）
+    token2Group = drawTrainToken(boardSvg, getSkinP2(), state.mode === '1p' ? '小熊' : 'P2');
+    token1Group = drawTrainToken(boardSvg, getSkinP1(), '宝宝');
+    floatBubbleGroup = add(boardSvg, 'g', { visibility: 'hidden' });
+    add(floatBubbleGroup, 'circle', { cx: 0, cy: 0, r: 18, fill: '#f97316', stroke: '#fff', 'stroke-width': 3 });
+    add(floatBubbleGroup, 'text', {
+      x: 0, y: 6, 'text-anchor': 'middle', fill: '#fff',
+      'font-size': 16, 'font-weight': 900, class: 'bubble-txt'
+    });
+
+    positionTokensImmediate();
+  }
+
+  function getDisplayOffset(playerNum) {
+    if (state.pos[1] === state.pos[2]) {
+      return playerNum === 1 ? { dx: -20, dy: -12, scale: 0.86 } : { dx: 20, dy: 14, scale: 0.86 };
+    }
+    return { dx: 0, dy: 0, scale: 1 };
+  }
+
+  function positionTokensImmediate() {
+    const t1 = TILES[state.pos[1] - 1];
+    const t2 = TILES[state.pos[2] - 1];
+    const o1 = getDisplayOffset(1);
+    const o2 = getDisplayOffset(2);
+    if (token1Group) token1Group.setAttribute('transform', `translate(${t1.x + o1.dx}, ${t1.y + o1.dy}) scale(${o1.scale})`);
+    if (token2Group) token2Group.setAttribute('transform', `translate(${t2.x + o2.dx}, ${t2.y + o2.dy}) scale(${o2.scale})`);
+  }
+
+  function animateTokenBetween(playerNum, fromPos, toPos, durationMs, onDone) {
+    const token = playerNum === 1 ? token1Group : token2Group;
+    const pA = TILES[fromPos - 1];
+    const pB = TILES[toPos - 1];
+    const start = performance.now();
+
+    function frame(now) {
+      const t = Math.min(1, (now - start) / durationMs);
+      const ease = 1 - Math.pow(1 - t, 3);
+      const arc = Math.sin(t * Math.PI) * 16;
+      const cx = pA.x + (pB.x - pA.x) * ease;
+      const cy = pA.y + (pB.y - pA.y) * ease - arc;
+      token.setAttribute('transform', `translate(${cx.toFixed(1)}, ${cy.toFixed(1)})`);
+      if (t < 1) {
+        setSafeRaf(frame);
+      } else {
+        positionTokensImmediate();
+        onDone();
+      }
+    }
+    setSafeRaf(frame);
+  }
+
+  function showStepBubble(tileNum, stepCount) {
+    const t = TILES[tileNum - 1];
+    floatBubbleGroup.setAttribute('transform', `translate(${t.x}, ${t.y - 44})`);
+    floatBubbleGroup.querySelector('.bubble-txt').textContent = String(stepCount);
+    floatBubbleGroup.setAttribute('visibility', 'visible');
+  }
+
+  function hideStepBubble() {
+    if (floatBubbleGroup) floatBubbleGroup.setAttribute('visibility', 'hidden');
+  }
+
+  /* ==================== 6. 状态机与回合流转 ==================== */
+  function setPhase(nextPhase) {
+    state.phase = nextPhase;
+    appRoot.setAttribute('data-phase', nextPhase);
+    updateUiState();
+  }
+
+  function getPlayerLabel(p) {
+    if (p === 1) return '宝宝';
+    return state.mode === '1p' ? '迷糊小熊' : '爸爸妈妈';
+  }
+
+  function updateUiState() {
+    const p1Skin = getSkinP1();
+    const p2Skin = getSkinP2();
+    p1Badge.textContent = p1Skin.emoji;
+    p2Badge.textContent = p2Skin.emoji;
+    p1Name.textContent = '宝宝';
+    p2Name.textContent = state.mode === '1p' ? '迷糊小熊' : '爸爸妈妈';
+    p1Pos.textContent = `第 ${state.pos[1]} 站`;
+    p2Pos.textContent = `第 ${state.pos[2]} 站`;
+    p1Card.classList.toggle('active', state.turn === 1 && state.phase !== 'DONE');
+    p2Card.classList.toggle('active', state.turn === 2 && state.phase !== 'DONE');
+
+    const isHumanTurn = state.mode === '2p' || state.turn === 1;
+    diceBtn.disabled = !(state.phase === 'IDLE' && isHumanTurn);
+    diceBtn.classList.toggle('rolling', state.phase === 'ROLLING');
+    if (state.phase === 'IDLE') {
+      diceLabel.textContent = isHumanTurn ? '点我摇骰子' : '小熊思考中…';
+    } else if (state.phase === 'ROLLING') {
+      diceLabel.textContent = '咕噜咕噜…';
+    } else if (state.phase === 'MOVING') {
+      diceLabel.textContent = `出发 ${state.diceVal} 步！`;
+    }
+  }
+
+  function renderSkins() {
+    const group = document.getElementById('skinGroup');
+    group.innerHTML = '';
+    SKINS.forEach((s, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'skin-dot' + (idx === state.skinIdx ? ' active' : '');
+      btn.style.background = s.color;
+      btn.title = s.name;
+      btn.textContent = s.emoji;
+      btn.addEventListener('click', () => {
+        ensureAudio();
+        state.skinIdx = idx;
+        renderSkins();
+        buildBoard();
+        updateUiState();
+      });
+      group.appendChild(btn);
+    });
+  }
+
+  function resetGame() {
+    clearAllAsync();
+    eventBackdrop.classList.add('hidden');
+    state.pos = { 1: 1, 2: 1 };
+    state.turn = 1;
+    state.diceVal = 6;
+    drawDiceFace(6);
+    buildBoard();
+    setPhase('IDLE');
+    statusBox.textContent = '轮到宝宝啦，点击大骰子出发！';
+  }
+
+  function startTurnRoll(isAi = false) {
+    if (state.phase !== 'IDLE') return;
+    if (!isAi && state.mode === '1p' && state.turn === 2) return;
+
+    setPhase('ROLLING');
+    const name = getPlayerLabel(state.turn);
+    statusBox.textContent = `${name}正在摇骰子…`;
+
+    let ticks = 0;
+    const rollStep = () => {
+      ticks += 1;
+      const preview = 1 + Math.floor(Math.random() * 6);
+      drawDiceFace(preview);
+      playDiceTick();
+      if (ticks < 6) {
+        setSafeTimeout(rollStep, 70);
+      } else {
+        const finalRoll = 1 + Math.floor(Math.random() * 6);
+        state.diceVal = finalRoll;
+        drawDiceFace(finalRoll);
+        const msg = `${name}摇到了 ${finalRoll} 点！`;
+        statusBox.textContent = msg;
+        if (!isAi) speakText(`摇到了 ${finalRoll} 点！`);
+        setPhase('MOVING');
+        moveStepByStep(state.turn, finalRoll, () => handleLanding(state.turn));
+      }
+    };
+    setSafeTimeout(rollStep, 60);
+  }
+
+  function moveStepByStep(playerNum, steps, onDone) {
+    if (steps <= 0) {
+      hideStepBubble();
+      onDone();
+      return;
+    }
+    let doneCount = 0;
+    function hop() {
+      if (state.pos[playerNum] >= TOTAL_TILES) {
+        hideStepBubble();
+        onDone();
+        return;
+      }
+      const from = state.pos[playerNum];
+      const to = Math.min(TOTAL_TILES, from + 1);
+      state.pos[playerNum] = to;
+      doneCount += 1;
+      playStepChug(doneCount);
+      showStepBubble(to, doneCount);
+      updateUiState();
+      animateTokenBetween(playerNum, from, to, 210, () => {
+        if (doneCount < steps && state.pos[playerNum] < TOTAL_TILES) {
+          setSafeTimeout(hop, 40);
+        } else {
+          setSafeTimeout(() => {
+            hideStepBubble();
+            onDone();
+          }, 120);
+        }
+      });
+    }
+    hop();
+  }
+
+  function handleLanding(playerNum) {
+    const pos = state.pos[playerNum];
+    const name = getPlayerLabel(playerNum);
+
+    if (pos >= TOTAL_TILES) {
+      finishGame(playerNum);
+      return;
+    }
+
+    // 1. 彩虹加速高架
+    if (SHORTCUTS[pos]) {
+      const target = SHORTCUTS[pos];
+      setPhase('EVENT');
+      statusBox.textContent = `⚡ 太幸运！${name}踩到彩虹高架，直冲第 ${target} 站！`;
+      playWhistle();
+      speakText(`太幸运！直冲第 ${target} 站！`);
+      setSafeTimeout(() => {
+        state.pos[playerNum] = target;
+        updateUiState();
+        animateTokenBetween(playerNum, pos, target, 460, () => endTurnOrWin(playerNum));
+      }, 360);
+      return;
+    }
+
+    // 2. 蜂蜜滑滑坡
+    if (HONEY_SLIDES[pos]) {
+      const target = HONEY_SLIDES[pos];
+      setPhase('EVENT');
+      statusBox.textContent = `🍯 哎呀踩到蜂蜜滑滑坡，${name}滑回第 ${target} 站～`;
+      playSlideDown();
+      speakText(`哎呀！滑回第 ${target} 站`);
+      setSafeTimeout(() => {
+        state.pos[playerNum] = target;
+        updateUiState();
+        animateTokenBetween(playerNum, pos, target, 460, () => endTurnOrWin(playerNum));
+      }, 360);
+      return;
+    }
+
+    // 3. 小牛睡懒觉（鸣笛让路 +1 步）
+    if (SLEEPING_COWS.has(pos)) {
+      setPhase('EVENT');
+      const isAi = state.mode === '1p' && playerNum === 2;
+      if (isAi) {
+        statusBox.textContent = '🐮 前面有只小牛在睡觉，小熊鸣笛叫醒它！';
+        setSafeTimeout(() => {
+          playWhistle();
+          moveStepByStep(playerNum, 1, () => endTurnOrWin(playerNum));
+        }, 600);
+      } else {
+        showEventModal(
+          '🐮',
+          '小牛在铁轨上打瞌睡！',
+          '快按一下大喇叭叫醒小牛，它会开心让路并送你向前跳 1 步哦！',
+          [{
+            label: '🔔 鸣笛叫醒小牛！',
+            cls: 'big-honk-btn',
+            onClick: () => {
+              ensureAudio();
+              playWhistle();
+              speakText('小牛让路啦，向前跳一步！');
+              eventBackdrop.classList.add('hidden');
+              moveStepByStep(playerNum, 1, () => endTurnOrWin(playerNum));
+            }
+          }]
+        );
+      }
+      return;
+    }
+
+    // 4. 幸运星星格
+    if (LUCKY_STARS.has(pos)) {
+      setPhase('EVENT');
+      const isAi = state.mode === '1p' && playerNum === 2;
+      const cards = [
+        { type: 'move2', icon: '🚀', title: '彩虹加速卡！', desc: '太棒啦！奖励小火车再往前走 2 步！' },
+        { type: 'reroll', icon: '🎲', title: '再来一次卡！', desc: '好耶！可以再摇一次骰子！' },
+        { type: 'star', icon: '⭐', title: '亮晶晶星星卡！', desc: '送你 2 颗大星星放进宝箱！' }
+      ];
+      // 14 后面是 15(蜂蜜), 上面保证 move2=16 是安全格
+      const picked = cards[Math.floor(Math.random() * cards.length)];
+      if (isAi) {
+        statusBox.textContent = `${picked.icon} 小熊抽到了「${picked.title}」`;
+        setSafeTimeout(() => {
+          applyLuckyCard(playerNum, picked);
+        }, 650);
+      } else {
+        speakText(picked.title);
+        showEventModal(picked.icon, picked.title, picked.desc, [{
+          label: '太棒了！收下奖励 ✨',
+          cls: 'action-btn btn-green',
+          onClick: () => {
+            ensureAudio();
+            eventBackdrop.classList.add('hidden');
+            applyLuckyCard(playerNum, picked);
+          }
+        }]);
+      }
+      return;
+    }
+
+    endTurnOrWin(playerNum);
+  }
+
+  function applyLuckyCard(playerNum, card) {
+    if (card.type === 'move2') {
+      moveStepByStep(playerNum, 2, () => endTurnOrWin(playerNum));
+    } else if (card.type === 'reroll') {
+      setPhase('IDLE');
+      const name = getPlayerLabel(playerNum);
+      statusBox.textContent = `🎲 ${name}获得再摇一次机会！`;
+      if (state.mode === '1p' && playerNum === 2) {
+        setSafeTimeout(() => startTurnRoll(true), 650);
+      }
+    } else {
+      state.stars += 2;
+      saveProgress();
+      spawnBurst(window.innerWidth * 0.5, window.innerHeight * 0.35, 16);
+      endTurnOrWin(playerNum);
+    }
+  }
+
+  function endTurnOrWin(playerNum) {
+    if (state.pos[playerNum] >= TOTAL_TILES) {
+      finishGame(playerNum);
+      return;
+    }
+    state.turn = playerNum === 1 ? 2 : 1;
+    setPhase('IDLE');
+    const nextName = getPlayerLabel(state.turn);
+    statusBox.textContent = `轮到${nextName}啦！`;
+    if (state.mode === '1p' && state.turn === 2) {
+      setSafeTimeout(() => startTurnRoll(true), 700);
+    }
+  }
+
+  function finishGame(winnerNum) {
+    setPhase('DONE');
+    state.gamesPlayed += 1;
+    if (winnerNum === 1 || state.mode === '2p') {
+      state.wins += 1;
+      state.stars += 3;
+    } else {
+      state.stars += 1;
+    }
+    saveProgress();
+    playWinFanfare();
+    spawnBurst(window.innerWidth * 0.3, window.innerHeight * 0.4, 24);
+    spawnBurst(window.innerWidth * 0.7, window.innerHeight * 0.4, 24);
+
+    const winnerName = getPlayerLabel(winnerNum);
+    const title = `${winnerName}到达终点啦！`;
+    statusBox.textContent = `🏆 ${title}`;
+    speakText(`恭喜${winnerName}到达彩虹终点站！`);
+
+    showEventModal(
+      '🏆',
+      title,
+      winnerNum === 1 ? '小火车开得又快又稳，获得了 3 颗大星星！' : '真精彩的一局！再来开一趟小火车吧！',
+      [{
+        label: '再玩一局 🚂',
+        cls: 'action-btn btn-green',
+        onClick: () => {
+          ensureAudio();
+          resetGame();
+        }
+      }]
+    );
+  }
+
+  function showEventModal(icon, title, desc, buttons) {
+    eventIcon.textContent = icon;
+    eventTitle.textContent = title;
+    eventDesc.textContent = desc;
+    eventActions.innerHTML = '';
+    buttons.forEach((b) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = b.cls;
+      btn.textContent = b.label;
+      btn.addEventListener('click', b.onClick);
+      eventActions.appendChild(btn);
+    });
+    eventBackdrop.classList.remove('hidden');
+  }
+
+  /* ==================== 7. 事件绑定 ==================== */
+  diceBtn.addEventListener('click', () => {
+    ensureAudio();
+    startTurnRoll(false);
+  });
+
+  document.getElementById('modeGroup').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-mode]');
+    if (!btn) return;
+    ensureAudio();
+    state.mode = btn.dataset.mode;
+    document.querySelectorAll('#modeGroup .seg-btn').forEach((b) => {
+      b.classList.toggle('active', b === btn);
+    });
+    resetGame();
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    ensureAudio();
+    resetGame();
+  });
+
+  document.getElementById('muteBtn').addEventListener('click', (e) => {
+    state.muted = !state.muted;
+    e.currentTarget.textContent = state.muted ? '🔇' : '🔊';
+    if (state.muted && 'speechSynthesis' in window) {
+      try { window.speechSynthesis.cancel(); } catch (_) {}
+    }
+  });
+
+  document.getElementById('homeBtn').addEventListener('click', () => {
+    location.href = 'index.html';
+  });
+
+  function fitBoard() {
+    const slot = document.getElementById('boardSlot');
+    const card = document.getElementById('boardCard');
+    if (!slot || !card) return;
+    const availW = slot.clientWidth;
+    const availH = slot.clientHeight;
+    if (availW < 60 || availH < 60) return;
+    const cs = getComputedStyle(card);
+    const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth);
+    const padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
+    const innerMaxW = Math.max(60, availW - padX);
+    const innerMaxH = Math.max(60, availH - padY);
+    const ratio = 900 / 600;
+    let w = innerMaxW;
+    let h = w / ratio;
+    if (h > innerMaxH) {
+      h = innerMaxH;
+      w = h * ratio;
+    }
+    card.style.width = `${Math.floor(w + padX)}px`;
+    card.style.height = `${Math.floor(h + padY)}px`;
+  }
+
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(() => fitBoard()).observe(document.getElementById('boardSlot'));
+  }
+
+  window.addEventListener('resize', () => {
+    resizeFx();
+    fitBoard();
+  });
+  resizeFx();
+  fitBoard();
+  requestAnimationFrame(tickFx);
+  saveProgress();
+  renderSkins();
+  drawDiceFace(6);
+  buildBoard();
+  updateUiState();
+})();
+</script>
+</body>
+</html>

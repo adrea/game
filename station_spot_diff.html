@@ -1,0 +1,1730 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>火车站大家来找茬 · Spot the Difference</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  :root {
+    --sky-top: #7dd3fc;
+    --sky-mid: #e0f2fe;
+    --meadow: #bbf7d0;
+    --ink: #432818;
+    --card-bg: rgba(255, 255, 255, 0.94);
+    --shadow-soft: 0 8px 22px rgba(67, 40, 24, 0.13);
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 56%, var(--meadow) 100%);
+    color: var(--ink);
+  }
+
+  #fxCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 40;
+  }
+
+  .app {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: clamp(6px, 1.2vh, 12px) clamp(8px, 1.8vw, 18px);
+    gap: clamp(6px, 1vh, 10px);
+  }
+
+  /* 顶部栏 */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    flex: 0 0 auto;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--card-bg);
+    padding: 6px 14px;
+    border-radius: 999px;
+    box-shadow: 0 4px 0 rgba(67, 40, 24, 0.12);
+  }
+
+  .brand-title {
+    font-size: clamp(15px, 2vw, 20px);
+    font-weight: 800;
+    color: #5c3317;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .top-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .star-badge {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: #fffbeb;
+    border: 2px solid #fbbf24;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: clamp(14px, 1.6vw, 16px);
+    font-weight: 800;
+    color: #b45309;
+    box-shadow: 0 3px 0 rgba(217, 119, 6, 0.22);
+    white-space: nowrap;
+  }
+
+  .icon-btn {
+    min-width: 48px;
+    height: 44px;
+    border: none;
+    border-radius: 999px;
+    background: var(--card-bg);
+    box-shadow: 0 4px 0 rgba(67, 40, 24, 0.14);
+    font-size: 20px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 12px;
+    transition: transform 0.1s;
+  }
+
+  .icon-btn:active { transform: translateY(3px); }
+
+  .home-btn {
+    flex: 0 0 auto;
+    min-height: 44px;
+    border: none;
+    border-radius: 999px;
+    background: var(--card-bg);
+    color: #5c3317;
+    font-size: clamp(13px, 1.5vw, 15px);
+    font-weight: 800;
+    padding: 8px 14px;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 0 4px 0 rgba(67, 40, 24, 0.14);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .home-btn:active { transform: translateY(3px); }
+
+  /* 工具与选关栏 */
+  .toolbar-card {
+    background: var(--card-bg);
+    border-radius: 22px;
+    padding: clamp(6px, 1vh, 10px) clamp(10px, 1.5vw, 16px);
+    box-shadow: var(--shadow-soft);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    flex: 0 0 auto;
+  }
+
+  .level-strip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    max-width: 100%;
+    padding: 2px 0;
+  }
+  .level-strip::-webkit-scrollbar { display: none; }
+
+  .lvl-chip {
+    min-height: 40px;
+    border: 2px solid #fed7aa;
+    background: #fff7ed;
+    color: #7c2d12;
+    font-size: clamp(12px, 1.4vw, 14px);
+    font-weight: 800;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: transform 0.12s, background 0.15s;
+  }
+  .lvl-chip.active {
+    background: linear-gradient(180deg, #ff9f43 0%, #f97316 100%);
+    color: #fff;
+    border-color: #ea580c;
+    box-shadow: 0 3px 0 #c2410c;
+  }
+  .lvl-chip.done:not(.active) {
+    background: #ecfdf5;
+    border-color: #6ee7b7;
+    color: #065f46;
+  }
+  .lvl-chip:active { transform: translateY(2px); }
+
+  .tools-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .progress-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #fef3c7;
+    border: 2px solid #f59e0b;
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: clamp(13px, 1.5vw, 15px);
+    font-weight: 800;
+    color: #92400e;
+    white-space: nowrap;
+  }
+
+  .dots-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .prog-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #fde68a;
+    border: 2px solid #d97706;
+    transition: transform 0.25s, background 0.2s;
+  }
+  .prog-dot.found {
+    background: #10b981;
+    border-color: #047857;
+    transform: scale(1.15);
+  }
+
+  .action-btn {
+    min-height: 44px;
+    border: none;
+    border-radius: 999px;
+    font-size: clamp(13px, 1.5vw, 15px);
+    font-weight: 800;
+    padding: 8px 15px;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: transform 0.12s, box-shadow 0.15s;
+  }
+  .action-btn:active { transform: translateY(2px); }
+  .btn-amber {
+    background: linear-gradient(180deg, #fcd34d 0%, #f59e0b 100%);
+    color: #5c3317;
+    box-shadow: 0 3px 0 #b45309;
+  }
+  .btn-blue {
+    background: linear-gradient(180deg, #60a5fa 0%, #3b82f6 100%);
+    color: #fff;
+    box-shadow: 0 3px 0 #1d4ed8;
+  }
+  .btn-green {
+    background: linear-gradient(180deg, #4ade80 0%, #22c55e 100%);
+    color: #fff;
+    box-shadow: 0 3px 0 #15803d;
+  }
+
+  .action-btn.pulse-guide {
+    animation: hintGlow 0.9s ease-in-out infinite;
+  }
+  @keyframes hintGlow {
+    0%, 100% { transform: scale(1); box-shadow: 0 3px 0 #b45309, 0 0 0 0 rgba(245, 158, 11, 0.55); }
+    50% { transform: scale(1.06); box-shadow: 0 3px 0 #b45309, 0 0 0 10px rgba(245, 158, 11, 0); }
+  }
+
+  /* 状态小条 */
+  .status-bar {
+    text-align: center;
+    font-size: clamp(13px, 1.5vw, 16px);
+    font-weight: 800;
+    color: #5c3317;
+    background: rgba(255, 255, 255, 0.88);
+    padding: 5px 14px;
+    border-radius: 999px;
+    align-self: center;
+    box-shadow: 0 3px 10px rgba(67, 40, 24, 0.08);
+    flex: 0 0 auto;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* 双图对比区 */
+  .boards {
+    flex: 1 1 0;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: clamp(8px, 1.3vh, 14px);
+  }
+
+  @media (min-width: 720px) and (min-aspect-ratio: 105/100) {
+    .boards {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr;
+    }
+  }
+
+  .scene-slot {
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .scene-card {
+    position: relative;
+    background: var(--card-bg);
+    border-radius: 22px;
+    padding: clamp(5px, 0.8vw, 10px);
+    box-shadow: var(--shadow-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 4px solid #ffffff;
+    overflow: hidden;
+  }
+
+  .scene-card.card-a { border-color: #93c5fd; }
+  .scene-card.card-b { border-color: #fda4af; }
+
+  .scene-badge {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    z-index: 5;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: clamp(12px, 1.3vw, 14px);
+    font-weight: 900;
+    color: #fff;
+    pointer-events: none;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+  }
+  .card-a .scene-badge { background: #3b82f6; }
+  .card-b .scene-badge { background: #f43f5e; }
+
+  .scene-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    border-radius: 14px;
+    cursor: pointer;
+    touch-action: none;
+  }
+
+  /* SVG 内标注动画 */
+  .found-ring {
+    animation: popRing 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  @keyframes popRing {
+    0% { transform: scale(0.3); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .hint-ring {
+    animation: pulseSvg 0.9s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  @keyframes pulseSvg {
+    0%, 100% { transform: scale(0.95); opacity: 0.95; }
+    50% { transform: scale(1.12); opacity: 0.45; }
+  }
+
+  .miss-ripple {
+    animation: missFade 0.55s ease-out forwards;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  @keyframes missFade {
+    0% { transform: scale(0.4); opacity: 0.85; }
+    100% { transform: scale(1.6); opacity: 0; }
+  }
+
+  /* 过关弹窗 */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.42);
+    z-index: 35;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.hidden { display: none; }
+
+  .toast-banner {
+    background: #fffbeb;
+    border: 4px solid #fbbf24;
+    border-radius: 30px;
+    padding: 24px 28px;
+    max-width: 440px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 18px 40px rgba(67, 40, 24, 0.28);
+    animation: modalPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes modalPop {
+    from { transform: scale(0.7); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .toast-emoji { font-size: 56px; line-height: 1.1; margin-bottom: 6px; }
+  .toast-title { font-size: 26px; font-weight: 900; color: #9a3412; margin-bottom: 6px; }
+  .toast-sub { font-size: 16px; font-weight: 700; color: #78350f; margin-bottom: 18px; line-height: 1.45; }
+  .toast-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+
+  /* 手机横屏紧凑适配 */
+  @media (max-height: 440px) and (orientation: landscape) {
+    .app { padding: 4px 10px; gap: 4px; }
+    .brand { padding: 4px 10px; }
+    .brand-title { font-size: 14px; }
+    .toolbar-card { padding: 4px 10px; border-radius: 16px; }
+    .lvl-chip { min-height: 34px; padding: 4px 9px; font-size: 12px; }
+    .action-btn, .home-btn, .icon-btn { min-height: 36px; height: 36px; font-size: 12px; padding: 4px 10px; }
+    .status-bar { display: none; }
+    .scene-card { padding: 4px; border-width: 3px; border-radius: 16px; }
+  }
+
+  /* 手机竖屏紧凑适配 */
+  @media (max-width: 520px) {
+    .brand-title { font-size: 15px; }
+    .home-btn { padding: 6px 10px; font-size: 13px; }
+    .star-badge { padding: 4px 9px; font-size: 13px; }
+    .toolbar-card { padding: 6px 8px; gap: 6px; }
+    .status-bar { font-size: 12px; padding: 4px 10px; }
+  }
+</style>
+</head>
+<body>
+  <canvas id="fxCanvas"></canvas>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1 class="brand-title">🔍 火车站大家来找茬</h1>
+      </div>
+      <div class="top-right">
+        <button id="homeBtn" class="home-btn" aria-label="回游戏乐园">🏠 回乐园</button>
+        <div class="star-badge" title="找到的星星">
+          <span>⭐</span>
+          <span id="starCount">0</span>
+        </div>
+        <button id="muteBtn" class="icon-btn" aria-label="开关声音" title="开关声音">🔊</button>
+      </div>
+    </header>
+
+    <section class="toolbar-card">
+      <div id="levelStrip" class="level-strip" aria-label="选择关卡"></div>
+      <div class="tools-right">
+        <div class="progress-pill">
+          <span id="progressText">找到 0/3</span>
+          <span id="progressDots" class="dots-row"></span>
+        </div>
+        <button id="hintBtn" class="action-btn btn-amber">💡 提示</button>
+        <button id="replayBtn" class="action-btn btn-blue">🔄 重玩</button>
+      </div>
+    </section>
+
+    <div id="statusBar" class="status-bar">仔细看两幅画，点出不一样的地方吧！两张图都能点哦～</div>
+
+    <main id="boardsGrid" class="boards">
+      <div class="scene-slot">
+        <div id="cardA" class="scene-card card-a">
+          <span class="scene-badge">图 A</span>
+          <svg id="svgA" class="scene-svg" viewBox="0 0 600 420" preserveAspectRatio="xMidYMid meet" role="img" aria-label="找茬图 A"></svg>
+        </div>
+      </div>
+      <div class="scene-slot">
+        <div id="cardB" class="scene-card card-b">
+          <span class="scene-badge">图 B</span>
+          <svg id="svgB" class="scene-svg" viewBox="0 0 600 420" preserveAspectRatio="xMidYMid meet" role="img" aria-label="找茬图 B"></svg>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div id="winBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+    <div class="toast-banner">
+      <div id="winEmoji" class="toast-emoji">🎉</div>
+      <div id="winTitle" class="toast-title">太厉害了，全找到啦！</div>
+      <div id="winSub" class="toast-sub">你的火眼金睛真棒！获得了亮晶晶的小星星！</div>
+      <div class="toast-actions">
+        <button id="nextLevelBtn" class="action-btn btn-green">下一关 ➡️</button>
+        <button id="modalReplayBtn" class="action-btn btn-amber">再玩这一关</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORE_KEY = 'station_spot_diff_v1';
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  /* ==================== 1. 关卡与差异配置 ==================== */
+  const LEVELS = [
+    {
+      id: 'sunny_station',
+      name: '1. 阳光小火车站',
+      icon: '🚂',
+      diffs: [
+        {
+          id: 'bear_hat',
+          cx: 118, cy: 235, r: 54,
+          hint: '看看左边小熊站长戴的帽子颜色一样吗？',
+          found: '找到啦！小熊站长的帽子颜色不一样！'
+        },
+        {
+          id: 'sun_glasses',
+          cx: 500, cy: 76, r: 54,
+          hint: '抬头看看右上角的太阳公公哦！',
+          found: '太棒了！太阳公公戴上酷酷的墨镜啦！'
+        },
+        {
+          id: 'smoke_shape',
+          cx: 356, cy: 112, r: 56,
+          hint: '瞧一瞧火车烟囱飘出来的白烟吧！',
+          found: '真聪明！烟囱里飘出爱心云朵啦！'
+        }
+      ]
+    },
+    {
+      id: 'forest_bridge',
+      name: '2. 森林铁桥郊游',
+      icon: '🦆',
+      diffs: [
+        {
+          id: 'balloon',
+          cx: 122, cy: 86, r: 54,
+          hint: '天上飘着的大热气球颜色一样吗？',
+          found: '找到啦！热气球换了漂亮的新衣服！'
+        },
+        {
+          id: 'ducks',
+          cx: 458, cy: 365, r: 58,
+          hint: '数一数小河里一共有几只小黄鸭？',
+          found: '眼力真好！河里的小鸭数量不一样！'
+        },
+        {
+          id: 'headlight',
+          cx: 472, cy: 196, r: 50,
+          hint: '看看火车车头前面的车灯是什么形状？',
+          found: '好厉害！车头灯变成了亮晶晶的星星灯！'
+        },
+        {
+          id: 'mushroom',
+          cx: 76, cy: 342, r: 54,
+          hint: '草地上大大的红蘑菇上有什么不一样？',
+          found: '找到啦！一只蓝色小蝴蝶停在蘑菇上呢！'
+        }
+      ]
+    },
+    {
+      id: 'dino_park',
+      name: '3. 恐龙公园专列',
+      icon: '🦕',
+      diffs: [
+        {
+          id: 'rainbow_star',
+          cx: 215, cy: 72, r: 52,
+          hint: '看看天上的彩虹旁边是不是多了什么？',
+          found: '答对啦！彩虹旁边多了一颗金星星！'
+        },
+        {
+          id: 'bronto_scarf',
+          cx: 495, cy: 162, r: 54,
+          hint: '看一看右边长脖子腕龙的脖子哦！',
+          found: '火眼金睛！腕龙戴上了红红的波点围巾！'
+        },
+        {
+          id: 'dino_egg',
+          cx: 108, cy: 342, r: 52,
+          hint: '草丛里的大恐龙蛋花纹一样吗？',
+          found: '找到啦！恐龙蛋的花纹变样啦！'
+        },
+        {
+          id: 'window_dino',
+          cx: 266, cy: 214, r: 50,
+          hint: '火车窗户里的小恐龙头上戴着什么呀？',
+          found: '真棒！车厢小恐龙的头饰不一样哦！'
+        }
+      ]
+    },
+    {
+      id: 'seaside_lighthouse',
+      name: '4. 海边灯塔车站',
+      icon: '🐳',
+      diffs: [
+        {
+          id: 'lighthouse',
+          cx: 82, cy: 108, r: 54,
+          hint: '瞧一瞧灯塔顶端亮起的是什么颜色的灯？',
+          found: '找到啦！灯塔的灯光换颜色啦！'
+        },
+        {
+          id: 'whale_fish',
+          cx: 158, cy: 295, r: 54,
+          hint: '蓝色小鲸鱼喷出的水花里藏着什么？',
+          found: '好眼力！水花里跳出了一只小红鱼！'
+        },
+        {
+          id: 'sailboat',
+          cx: 486, cy: 222, r: 54,
+          hint: '海上那艘小帆船的船帆颜色一样吗？',
+          found: '找到啦！小帆船换了彩色船帆！'
+        },
+        {
+          id: 'crab',
+          cx: 312, cy: 368, r: 52,
+          hint: '仔细看看金色的沙滩中间哦！',
+          found: '抓到啦！沙滩上多了一只横着走的小螃蟹！'
+        },
+        {
+          id: 'umbrella_item',
+          cx: 492, cy: 362, r: 52,
+          hint: '遮阳伞旁边的沙滩上放着什么宝贝？',
+          found: '太棒了！海星变成了甜甜的草莓冰淇淋！'
+        }
+      ]
+    },
+    {
+      id: 'candy_platform',
+      name: '5. 彩虹糖果站台',
+      icon: '🍭',
+      diffs: [
+        {
+          id: 'bunting_flag',
+          cx: 300, cy: 48, r: 54,
+          hint: '看看挂在最上面的彩色小旗子少了哪一面？',
+          found: '真细心！中间的彩色小旗子藏起来啦！'
+        },
+        {
+          id: 'lollipop_tree',
+          cx: 92, cy: 196, r: 54,
+          hint: '站台左边大大的棒棒糖树是什么口味的？',
+          found: '找到啦！草莓棒棒糖变成薄荷味啦！'
+        },
+        {
+          id: 'donut_wheel',
+          cx: 325, cy: 294, r: 50,
+          hint: '糖果小火车中间的甜甜圈车轮一样吗？',
+          found: '好眼力！甜甜圈车轮换了糖霜口味！'
+        },
+        {
+          id: 'cupcake_cherry',
+          cx: 500, cy: 156, r: 50,
+          hint: '糖果屋顶的纸杯蛋糕上面有红樱桃吗？',
+          found: '找到啦！大蛋糕上的红樱桃不一样！'
+        },
+        {
+          id: 'cat_hand',
+          cx: 156, cy: 292, r: 54,
+          hint: '站台上的小猫咪手里拿着什么呀？',
+          found: '太聪明了！小猫咪手里的礼物变啦！'
+        }
+      ]
+    },
+    {
+      id: 'starry_night',
+      name: '6. 星空夜间列车',
+      icon: '🌙',
+      diffs: [
+        {
+          id: 'moon_cap',
+          cx: 102, cy: 76, r: 54,
+          hint: '天上的弯弯月亮有没有戴睡帽呀？',
+          found: '找到啦！月亮宝宝戴上了星星睡帽！'
+        },
+        {
+          id: 'owl_eyes',
+          cx: 484, cy: 96, r: 52,
+          hint: '右上角树枝上的小猫头鹰睡着了吗？',
+          found: '真仔细！一只猫头鹰在睁眼看，一只在闭眼打盹！'
+        },
+        {
+          id: 'signal_light',
+          cx: 512, cy: 196, r: 50,
+          hint: '铁轨旁边高高的信号灯亮什么颜色？',
+          found: '找到啦！铁路信号灯颜色不一样！'
+        },
+        {
+          id: 'curtain_rabbit',
+          cx: 274, cy: 220, r: 50,
+          hint: '火车中间那扇窗户里能看见谁呀？',
+          found: '捉到啦！窗户里的小兔拉开窗帘在打招呼呢！'
+        },
+        {
+          id: 'lantern',
+          cx: 98, cy: 342, r: 54,
+          hint: '小帐篷旁边的草地上多了什么亮晶晶的东西？',
+          found: '全对啦！草地上多了一盏暖暖的小灯笼！'
+        }
+      ]
+    }
+  ];
+
+  /* ==================== 2. 状态与存档 ==================== */
+  const state = {
+    levelIdx: 0,
+    foundIds: new Set(),
+    completedLevels: new Set(),
+    stars: 0,
+    muted: false,
+    missStreak: 0,
+    hintDiffId: null,
+    hintCooldownUntil: 0,
+    hintTimer: null
+  };
+
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (typeof parsed.stars === 'number' && parsed.stars >= 0) state.stars = parsed.stars;
+      if (Array.isArray(parsed.completed)) {
+        parsed.completed.forEach((id) => state.completedLevels.add(id));
+      }
+    }
+  } catch (_) {}
+
+  function saveProgress() {
+    starCountEl.textContent = String(state.stars);
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify({
+        stars: state.stars,
+        completed: Array.from(state.completedLevels)
+      }));
+    } catch (_) {}
+  }
+
+  /* ==================== 3. Web Audio & 中文语音 ==================== */
+  let audioCtx = null;
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function playTone(freq, dur = 0.16, type = 'sine', vol = 0.22, delay = 0) {
+    if (state.muted) return;
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const startAt = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, startAt);
+    g.gain.setValueAtTime(0.001, startAt);
+    g.gain.linearRampToValueAtTime(vol, startAt + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.001, startAt + dur);
+    osc.connect(g).connect(ctx.destination);
+    osc.start(startAt);
+    osc.stop(startAt + dur + 0.02);
+  }
+
+  function playFoundSound() {
+    playTone(587.33, 0.14, 'triangle', 0.26, 0);
+    playTone(783.99, 0.16, 'triangle', 0.26, 0.07);
+    playTone(1046.5, 0.24, 'sine', 0.24, 0.14);
+  }
+
+  function playMissSound() {
+    playTone(260, 0.1, 'sine', 0.14, 0);
+  }
+
+  function playWinFanfare() {
+    [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+      playTone(f, 0.3, 'triangle', 0.24, i * 0.09);
+    });
+  }
+
+  let speechTimer = null;
+  function speakText(text) {
+    if (state.muted || !text || !('speechSynthesis' in window)) return;
+    try {
+      const synth = window.speechSynthesis;
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'zh-CN';
+      utter.rate = 0.9;
+      utter.pitch = 1.1;
+      utter.volume = 1;
+
+      const voices = synth.getVoices ? synth.getVoices() : [];
+      const zhVoice = voices.find((v) => /^zh[-_]?CN/i.test(v.lang))
+        || voices.find((v) => /^zh/i.test(v.lang));
+      if (zhVoice) utter.voice = zhVoice;
+
+      const run = () => {
+        if (state.muted) return;
+        try { synth.speak(utter); } catch (_) {}
+      };
+
+      if (synth.speaking || synth.pending) {
+        if (speechTimer) {
+          clearTimeout(speechTimer);
+          speechTimer = null;
+        }
+        synth.cancel();
+        speechTimer = setTimeout(() => {
+          speechTimer = null;
+          run();
+        }, 80);
+      } else {
+        run();
+      }
+    } catch (_) {}
+  }
+
+  /* ==================== 4. Canvas 彩带粒子 ==================== */
+  const fxCanvas = document.getElementById('fxCanvas');
+  const fxCtx = fxCanvas.getContext('2d');
+  const particles = [];
+  const COLORS = ['#ff595e', '#ffca3a', '#8ac926', '#3b82f6', '#a855f7', '#ec4899'];
+
+  function resizeFx() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    fxCanvas.width = Math.floor(window.innerWidth * dpr);
+    fxCanvas.height = Math.floor(window.innerHeight * dpr);
+    fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function spawnBurst(x, y, count = 16) {
+    for (let i = 0; i < count; i++) {
+      const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+      const spd = 2.4 + Math.random() * 4.8;
+      particles.push({
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 2,
+        g: 0.14,
+        size: 7 + Math.random() * 6,
+        color: COLORS[i % COLORS.length],
+        life: 1,
+        rot: Math.random() * 6.28,
+        vrot: (Math.random() - 0.5) * 0.2
+      });
+    }
+  }
+
+  function tickFx() {
+    fxCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += p.g;
+      p.rot += p.vrot;
+      p.life -= 0.02;
+      if (p.life <= 0) {
+        particles.splice(i, 1);
+        continue;
+      }
+      fxCtx.save();
+      fxCtx.globalAlpha = p.life;
+      fxCtx.translate(p.x, p.y);
+      fxCtx.rotate(p.rot);
+      fxCtx.fillStyle = p.color;
+      fxCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+      fxCtx.restore();
+    }
+    requestAnimationFrame(tickFx);
+  }
+
+  /* ==================== 5. 同源双图 SVG 场景渲染器 ==================== */
+  function el(tag, attrs = {}) {
+    const node = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      node.setAttribute(k, String(v));
+    }
+    return node;
+  }
+
+  function add(parent, tag, attrs = {}) {
+    const node = el(tag, attrs);
+    parent.appendChild(node);
+    return node;
+  }
+
+  function drawCloud(parent, cx, cy, scale = 1, fill = '#ffffff') {
+    const g = add(parent, 'g', { transform: `translate(${cx},${cy}) scale(${scale})` });
+    add(g, 'ellipse', { cx: 0, cy: 6, rx: 38, ry: 18, fill });
+    add(g, 'circle', { cx: -16, cy: -4, r: 18, fill });
+    add(g, 'circle', { cx: 10, cy: -8, r: 22, fill });
+    add(g, 'circle', { cx: 28, cy: 2, r: 14, fill });
+    return g;
+  }
+
+  function drawStar(parent, cx, cy, rOuter, rInner, fill, stroke = 'none', sw = 0) {
+    const pts = [];
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 === 0 ? rOuter : rInner;
+      const a = -Math.PI / 2 + (Math.PI * i) / 5;
+      pts.push(`${(cx + Math.cos(a) * r).toFixed(1)},${(cy + Math.sin(a) * r).toFixed(1)}`);
+    }
+    return add(parent, 'polygon', {
+      points: pts.join(' '),
+      fill,
+      stroke,
+      'stroke-width': sw,
+      'stroke-linejoin': 'round'
+    });
+  }
+
+  function drawHeart(parent, cx, cy, size, fill) {
+    const d = `M ${cx} ${cy + size * 0.45} ` +
+      `C ${cx - size * 0.9} ${cy - size * 0.1}, ${cx - size * 0.55} ${cy - size * 0.85}, ${cx} ${cy - size * 0.3} ` +
+      `C ${cx + size * 0.55} ${cy - size * 0.85}, ${cx + size * 0.9} ${cy - size * 0.1}, ${cx} ${cy + size * 0.45} Z`;
+    return add(parent, 'path', { d, fill });
+  }
+
+  function drawTracks(parent, y) {
+    add(parent, 'rect', { x: 0, y: y + 6, width: 600, height: 18, fill: '#94a3b8' });
+    for (let x = 10; x < 600; x += 28) {
+      add(parent, 'rect', { x, y: y + 2, width: 14, height: 22, rx: 3, fill: '#78350f' });
+    }
+    add(parent, 'rect', { x: 0, y: y + 4, width: 600, height: 6, fill: '#475569' });
+    add(parent, 'rect', { x: 0, y: y + 16, width: 600, height: 6, fill: '#475569' });
+  }
+
+  function drawTree(parent, x, y, scale = 1, leaf = '#22c55e') {
+    const g = add(parent, 'g', { transform: `translate(${x},${y}) scale(${scale})` });
+    add(g, 'rect', { x: -8, y: -12, width: 16, height: 50, rx: 5, fill: '#92400e' });
+    add(g, 'circle', { cx: 0, cy: -34, r: 28, fill: leaf });
+    add(g, 'circle', { cx: -18, cy: -18, r: 22, fill: leaf });
+    add(g, 'circle', { cx: 18, cy: -18, r: 22, fill: leaf });
+  }
+
+  // 场景 1: 阳光小火车站
+  function renderSunnyStation(root, isB) {
+    add(root, 'rect', { x: 0, y: 0, width: 600, height: 420, fill: '#bae6fd' });
+    // 远山
+    add(root, 'path', { d: 'M0 290 Q120 190 260 280 T520 260 L600 285 L600 320 L0 320 Z', fill: '#86efac' });
+    // 云朵
+    drawCloud(root, 120, 72, 0.9);
+    drawCloud(root, 260, 56, 0.72);
+    // 太阳（差异 2: 墨镜）
+    const sunG = add(root, 'g', { transform: 'translate(500, 76)' });
+    for (let i = 0; i < 10; i++) {
+      const a = (Math.PI * 2 * i) / 10;
+      add(sunG, 'line', {
+        x1: Math.cos(a) * 38, y1: Math.sin(a) * 38,
+        x2: Math.cos(a) * 49, y2: Math.sin(a) * 49,
+        stroke: '#f59e0b', 'stroke-width': 5, 'stroke-linecap': 'round'
+      });
+    }
+    add(sunG, 'circle', { cx: 0, cy: 0, r: 33, fill: '#fde047', stroke: '#f59e0b', 'stroke-width': 3 });
+    if (isB) {
+      // 戴酷酷墨镜
+      add(sunG, 'rect', { x: -24, y: -11, width: 20, height: 14, rx: 4, fill: '#1e293b' });
+      add(sunG, 'rect', { x: 4, y: -11, width: 20, height: 14, rx: 4, fill: '#1e293b' });
+      add(sunG, 'line', { x1: -4, y1: -5, x2: 4, y2: -5, stroke: '#1e293b', 'stroke-width': 3 });
+      add(sunG, 'line', { x1: -20, y1: -7, x2: -14, y2: -7, stroke: '#fff', 'stroke-width': 2 });
+      add(sunG, 'line', { x1: 8, y1: -7, x2: 14, y2: -7, stroke: '#fff', 'stroke-width': 2 });
+    } else {
+      add(sunG, 'circle', { cx: -11, cy: -4, r: 4, fill: '#78350f' });
+      add(sunG, 'circle', { cx: 11, cy: -4, r: 4, fill: '#78350f' });
+    }
+    add(sunG, 'path', { d: 'M-11 9 Q0 19 11 9', fill: 'none', stroke: '#78350f', 'stroke-width': 3.5, 'stroke-linecap': 'round' });
+
+    // 地面与站台
+    add(root, 'rect', { x: 0, y: 295, width: 600, height: 125, fill: '#4ade80' });
+    add(root, 'rect', { x: 20, y: 270, width: 210, height: 55, rx: 10, fill: '#fed7aa', stroke: '#ea580c', 'stroke-width': 3 });
+    // 小车站亭子
+    add(root, 'rect', { x: 40, y: 155, width: 150, height: 115, rx: 8, fill: '#fef3c7', stroke: '#d97706', 'stroke-width': 3 });
+    add(root, 'polygon', { points: '22,162 115,105 208,162', fill: '#ef4444', stroke: '#b91c1c', 'stroke-width': 3, 'stroke-linejoin': 'round' });
+    add(root, 'circle', { cx: 115, cy: 142, r: 16, fill: '#fff', stroke: '#3b82f6', 'stroke-width': 3 });
+    add(root, 'line', { x1: 115, y1: 142, x2: 115, y2: 132, stroke: '#1e293b', 'stroke-width': 2.5, 'stroke-linecap': 'round' });
+    add(root, 'line', { x1: 115, y1: 142, x2: 123, y2: 142, stroke: '#1e293b', 'stroke-width': 2.5, 'stroke-linecap': 'round' });
+    add(root, 'rect', { x: 142, y: 192, width: 34, height: 34, rx: 6, fill: '#93c5fd', stroke: '#2563eb', 'stroke-width': 2.5 });
+
+    // 铁轨
+    drawTracks(root, 338);
+
+    // 站长小熊（差异 1: 帽子颜色）
+    const bear = add(root, 'g', { transform: 'translate(118, 250)' });
+    add(bear, 'ellipse', { cx: 0, cy: 36, rx: 22, ry: 26, fill: '#2563eb' }); // 小制服
+    add(bear, 'circle', { cx: -20, cy: -14, r: 10, fill: '#b45309' });
+    add(bear, 'circle', { cx: 20, cy: -14, r: 10, fill: '#b45309' });
+    add(bear, 'circle', { cx: 0, cy: 0, r: 24, fill: '#d97706' });
+    add(bear, 'ellipse', { cx: 0, cy: 7, rx: 12, ry: 9, fill: '#fef3c7' });
+    add(bear, 'circle', { cx: -8, cy: -4, r: 3.2, fill: '#1e293b' });
+    add(bear, 'circle', { cx: 8, cy: -4, r: 3.2, fill: '#1e293b' });
+    add(bear, 'circle', { cx: 0, cy: 4, r: 4, fill: '#431407' });
+    const hatColor = isB ? '#2563eb' : '#ef4444';
+    const hatRim = isB ? '#1e40af' : '#b91c1c';
+    add(bear, 'rect', { x: -20, y: -34, width: 40, height: 18, rx: 7, fill: hatColor, stroke: hatRim, 'stroke-width': 2.5 });
+    add(bear, 'rect', { x: -26, y: -20, width: 52, height: 7, rx: 3.5, fill: '#fbbf24' });
+
+    // 蒸汽小火车
+    const train = add(root, 'g', { transform: 'translate(240, 175)' });
+    // 烟囱与白烟（差异 3: 爱心烟云 vs 圆滚滚白云）
+    add(train, 'rect', { x: 92, y: -15, width: 32, height: 55, rx: 6, fill: '#fb923c', stroke: '#c2410c', 'stroke-width': 3 });
+    if (isB) {
+      drawHeart(root, 348, 126, 26, '#ffffff');
+      drawHeart(root, 376, 86, 20, '#ffe4e6');
+    } else {
+      drawCloud(root, 348, 128, 0.56, '#ffffff');
+      drawCloud(root, 380, 90, 0.42, '#f8fafc');
+    }
+    // 车厢与锅炉
+    add(train, 'rect', { x: 16, y: 24, width: 108, height: 112, rx: 14, fill: '#ef4444', stroke: '#b91c1c', 'stroke-width': 3.5 });
+    add(train, 'rect', { x: 6, y: 12, width: 128, height: 16, rx: 8, fill: '#fbbf24' });
+    add(train, 'rect', { x: 36, y: 42, width: 68, height: 48, rx: 10, fill: '#e0f2fe', stroke: '#2563eb', 'stroke-width': 3 });
+    add(train, 'rect', { x: 124, y: 54, width: 158, height: 82, rx: 16, fill: '#3b82f6', stroke: '#1d4ed8', 'stroke-width': 3.5 });
+    add(train, 'polygon', { points: '282,86 322,136 282,136', fill: '#fbbf24', stroke: '#d97706', 'stroke-width': 3 });
+    add(train, 'circle', { cx: 282, cy: 76, r: 12, fill: '#fef08a', stroke: '#f59e0b', 'stroke-width': 2.5 });
+    // 车轮
+    [62, 162, 238].forEach((wx, idx) => {
+      const r = idx === 0 ? 30 : 25;
+      add(train, 'circle', { cx: wx, cy: 148, r, fill: '#fde047', stroke: '#b45309', 'stroke-width': 4 });
+      add(train, 'circle', { cx: wx, cy: 148, r: 10, fill: '#ef4444' });
+    });
+    // 草地小花装饰
+    [[240, 392, '#f472b6'], [430, 395, '#fbbf24'], [540, 388, '#c084fc']].forEach(([fx, fy, fc]) => {
+      add(root, 'circle', { cx: fx, cy: fy, r: 8, fill: fc });
+      add(root, 'circle', { cx: fx, cy: fy, r: 3.5, fill: '#fff' });
+    });
+  }
+
+  // 场景 2: 森林铁桥郊游
+  function renderForestBridge(root, isB) {
+    add(root, 'rect', { x: 0, y: 0, width: 600, height: 420, fill: '#bae6fd' });
+    add(root, 'path', { d: 'M0 245 Q150 165 300 230 T600 220 L600 320 L0 320 Z', fill: '#86efac' });
+    drawCloud(root, 320, 62, 0.85);
+    drawCloud(root, 495, 78, 0.7);
+    drawTree(root, 45, 225, 0.9, '#16a34a');
+    drawTree(root, 555, 228, 0.95, '#22c55e');
+
+    // 热气球（差异 1: 配色）
+    const bal = add(root, 'g', { transform: 'translate(122, 86)' });
+    add(bal, 'line', { x1: -14, y1: 24, x2: -8, y2: 44, stroke: '#92400e', 'stroke-width': 2.5 });
+    add(bal, 'line', { x1: 14, y1: 24, x2: 8, y2: 44, stroke: '#92400e', 'stroke-width': 2.5 });
+    add(bal, 'rect', { x: -12, y: 42, width: 24, height: 16, rx: 4, fill: '#b45309' });
+    const c1 = isB ? '#a855f7' : '#ef4444';
+    const c2 = isB ? '#f472b6' : '#facc15';
+    add(bal, 'circle', { cx: 0, cy: -4, r: 34, fill: c1, stroke: '#fff', 'stroke-width': 2.5 });
+    add(bal, 'ellipse', { cx: 0, cy: -4, rx: 16, ry: 34, fill: c2 });
+
+    // 小河与石桥
+    add(root, 'rect', { x: 0, y: 315, width: 600, height: 105, fill: '#38bdf8' });
+    add(root, 'path', { d: 'M0 320 Q100 300 175 335 L175 420 L0 420 Z', fill: '#4ade80' });
+    // 红色铁桥柱子
+    add(root, 'rect', { x: 140, y: 245, width: 450, height: 22, fill: '#ef4444', stroke: '#991b1b', 'stroke-width': 3 });
+    add(root, 'rect', { x: 185, y: 267, width: 26, height: 55, fill: '#b91c1c' });
+    add(root, 'rect', { x: 355, y: 267, width: 26, height: 55, fill: '#b91c1c' });
+    add(root, 'rect', { x: 525, y: 267, width: 26, height: 55, fill: '#b91c1c' });
+
+    // 绿色小火车在铁桥上
+    const tr = add(root, 'g', { transform: 'translate(215, 130)' });
+    add(tr, 'rect', { x: 15, y: 28, width: 96, height: 86, rx: 14, fill: '#22c55e', stroke: '#15803d', 'stroke-width': 3.5 });
+    add(tr, 'rect', { x: 34, y: 44, width: 58, height: 42, rx: 8, fill: '#e0f2fe', stroke: '#0284c7', 'stroke-width': 2.5 });
+    add(tr, 'rect', { x: 111, y: 48, width: 132, height: 66, rx: 14, fill: '#f59e0b', stroke: '#b45309', 'stroke-width': 3.5 });
+    add(tr, 'rect', { x: 185, y: 14, width: 28, height: 36, rx: 5, fill: '#ef4444' });
+    [54, 148, 212].forEach((wx) => {
+      add(tr, 'circle', { cx: wx, cy: 118, r: 22, fill: '#fef08a', stroke: '#92400e', 'stroke-width': 4 });
+    });
+    // 差异 3: 车头灯形状（五角星 vs 圆形）
+    if (isB) {
+      drawStar(root, 472, 196, 18, 8, '#fde047', '#b45309', 2.5);
+    } else {
+      add(root, 'circle', { cx: 472, cy: 196, r: 15, fill: '#fde047', stroke: '#b45309', 'stroke-width': 2.5 });
+    }
+
+    // 差异 4: 草地大蘑菇 + 小蝴蝶
+    const mush = add(root, 'g', { transform: 'translate(76, 355)' });
+    add(mush, 'rect', { x: -12, y: -12, width: 24, height: 34, rx: 8, fill: '#fef3c7', stroke: '#d97706', 'stroke-width': 2.5 });
+    add(mush, 'path', { d: 'M-36 -8 Q0 -48 36 -8 Z', fill: '#ef4444', stroke: '#b91c1c', 'stroke-width': 2.5 });
+    add(mush, 'circle', { cx: -14, cy: -18, r: 5.5, fill: '#fff' });
+    add(mush, 'circle', { cx: 12, cy: -20, r: 6.5, fill: '#fff' });
+    add(mush, 'circle', { cx: 0, cy: -29, r: 4.5, fill: '#fff' });
+    if (isB) {
+      // 停了一只蓝蝴蝶
+      const bfly = add(mush, 'g', { transform: 'translate(14, -44)' });
+      add(bfly, 'ellipse', { cx: -8, cy: 0, rx: 9, ry: 7, fill: '#38bdf8', stroke: '#0284c7', 'stroke-width': 2 });
+      add(bfly, 'ellipse', { cx: 8, cy: 0, rx: 9, ry: 7, fill: '#38bdf8', stroke: '#0284c7', 'stroke-width': 2 });
+      add(bfly, 'rect', { x: -2, y: -8, width: 4, height: 16, rx: 2, fill: '#1e293b' });
+    }
+
+    // 差异 2: 河里小鸭数量（2 只 vs 3 只）
+    function drawDuck(dx, dy) {
+      const dg = add(root, 'g', { transform: `translate(${dx}, ${dy})` });
+      add(dg, 'ellipse', { cx: 0, cy: 8, rx: 20, ry: 12, fill: '#facc15', stroke: '#ca8a04', 'stroke-width': 2 });
+      add(dg, 'circle', { cx: 14, cy: -4, r: 10, fill: '#facc15', stroke: '#ca8a04', 'stroke-width': 2 });
+      add(dg, 'polygon', { points: '23,-6 32,-3 23,1', fill: '#fb923c' });
+      add(dg, 'circle', { cx: 16, cy: -6, r: 2.2, fill: '#1e293b' });
+    }
+    drawDuck(385, 368);
+    drawDuck(455, 358);
+    if (isB) {
+      drawDuck(525, 372);
+    }
+  }
+
+  // 场景 3: 恐龙公园专列
+  function renderDinoPark(root, isB) {
+    add(root, 'rect', { x: 0, y: 0, width: 600, height: 420, fill: '#dbeafe' });
+    // 彩虹
+    ['#ef4444', '#f97316', '#facc15', '#4ade80', '#38bdf8'].forEach((c, idx) => {
+      const r = 135 - idx * 9;
+      add(root, 'path', {
+        d: `M ${170 - r} 190 A ${r} ${r} 0 0 1 ${170 + r} 190`,
+        fill: 'none', stroke: c, 'stroke-width': 9, 'stroke-linecap': 'round'
+      });
+    });
+    // 差异 1: 彩虹旁的大星星
+    if (isB) {
+      drawStar(root, 215, 72, 24, 11, '#fde047', '#d97706', 3);
+    }
+    drawCloud(root, 385, 62, 0.8);
+
+    // 远景小火山（喷彩云）
+    add(root, 'polygon', { points: '280,295 350,155 410,155 470,295', fill: '#a8a29e' });
+    add(root, 'path', { d: 'M350 155 Q380 175 410 155 L425 190 Q380 175 335 190 Z', fill: '#fb923c' });
+
+    // 草地
+    add(root, 'rect', { x: 0, y: 292, width: 600, height: 128, fill: '#84cc16' });
+    drawTracks(root, 308);
+
+    // 恐龙小火车
+    const tr = add(root, 'g', { transform: 'translate(145, 160)' });
+    add(tr, 'rect', { x: 10, y: 38, width: 105, height: 102, rx: 14, fill: '#a855f7', stroke: '#7e22ce', 'stroke-width': 3.5 });
+    add(tr, 'rect', { x: 115, y: 24, width: 102, height: 116, rx: 14, fill: '#38bdf8', stroke: '#0284c7', 'stroke-width': 3.5 });
+    add(tr, 'rect', { x: 132, y: 40, width: 68, height: 50, rx: 10, fill: '#fef9c3', stroke: '#ca8a04', 'stroke-width': 2.5 });
+    // 窗户里小恐龙探头（差异 4: 皇冠 vs 小花）
+    add(tr, 'circle', { cx: 166, cy: 70, r: 17, fill: '#4ade80', stroke: '#15803d', 'stroke-width': 2 });
+    add(tr, 'circle', { cx: 172, cy: 66, r: 3, fill: '#1e293b' });
+    add(tr, 'path', { d: 'M165 76 Q173 82 180 75', fill: 'none', stroke: '#15803d', 'stroke-width': 2.5, 'stroke-linecap': 'round' });
+    if (isB) {
+      // 小皇冠
+      add(tr, 'polygon', { points: '154,54 159,41 166,50 173,41 178,54', fill: '#fde047', stroke: '#b45309', 'stroke-width': 2 });
+    } else {
+      // 粉色小花
+      add(tr, 'circle', { cx: 166, cy: 48, r: 7, fill: '#f472b6' });
+      add(tr, 'circle', { cx: 166, cy: 48, r: 3, fill: '#fde047' });
+    }
+    // 车头与车轮
+    add(tr, 'rect', { x: 217, y: 60, width: 100, height: 80, rx: 14, fill: '#f97316', stroke: '#c2410c', 'stroke-width': 3.5 });
+    add(tr, 'rect', { x: 266, y: 22, width: 26, height: 38, rx: 5, fill: '#ef4444' });
+    [55, 162, 265].forEach((wx) => {
+      add(tr, 'circle', { cx: wx, cy: 148, r: 24, fill: '#fde047', stroke: '#854d0e', 'stroke-width': 4 });
+    });
+
+    // 差异 2: 右侧长脖子腕龙（围巾）
+    const dino = add(root, 'g', { transform: 'translate(495, 220)' });
+    add(dino, 'ellipse', { cx: 28, cy: 42, rx: 46, ry: 30, fill: '#22c55e', stroke: '#15803d', 'stroke-width': 3 });
+    add(dino, 'rect', { x: -2, y: 58, width: 18, height: 36, rx: 7, fill: '#16a34a' });
+    add(dino, 'rect', { x: 40, y: 58, width: 18, height: 36, rx: 7, fill: '#16a34a' });
+    add(dino, 'rect', { x: -12, y: -76, width: 26, height: 112, rx: 13, fill: '#22c55e', stroke: '#15803d', 'stroke-width': 3 });
+    add(dino, 'ellipse', { cx: -14, cy: -80, rx: 28, ry: 19, fill: '#4ade80', stroke: '#15803d', 'stroke-width': 3 });
+    add(dino, 'circle', { cx: -22, cy: -84, r: 4, fill: '#1e293b' });
+    add(dino, 'path', { d: 'M-34 -74 Q-20 -68 -10 -74', fill: 'none', stroke: '#15803d', 'stroke-width': 2.5 });
+    if (isB) {
+      // 红色围巾
+      add(dino, 'rect', { x: -16, y: -56, width: 34, height: 15, rx: 7, fill: '#ef4444', stroke: '#991b1b', 'stroke-width': 2.5 });
+      add(dino, 'polygon', { points: '8,-44 26,-24 14,-18 -2,-42', fill: '#ef4444', stroke: '#991b1b', 'stroke-width': 2.5 });
+      add(dino, 'circle', { cx: -3, cy: -48, r: 3, fill: '#fff' });
+      add(dino, 'circle', { cx: 9, cy: -48, r: 3, fill: '#fff' });
+    }
+
+    // 差异 3: 左下角恐龙蛋（波点 vs 锯齿）
+    const egg = add(root, 'g', { transform: 'translate(108, 344)' });
+    add(egg, 'ellipse', { cx: 0, cy: 0, rx: 28, ry: 36, fill: '#fef3c7', stroke: '#d97706', 'stroke-width': 3 });
+    if (isB) {
+      add(egg, 'polyline', {
+        points: '-24,-4 -12,-14 0,-2 12,-14 24,-4',
+        fill: 'none', stroke: '#ec4899', 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'
+      });
+      add(egg, 'polyline', {
+        points: '-22,16 -10,6 2,18 14,6 22,16',
+        fill: 'none', stroke: '#3b82f6', 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'
+      });
+    } else {
+      add(egg, 'circle', { cx: -10, cy: -12, r: 6.5, fill: '#ec4899' });
+      add(egg, 'circle', { cx: 11, cy: -4, r: 7.5, fill: '#3b82f6' });
+      add(egg, 'circle', { cx: -6, cy: 14, r: 7, fill: '#22c55e' });
+    }
+  }
+
+  // 场景 4: 海边灯塔车站
+  function renderSeaside(root, isB) {
+    add(root, 'rect', { x: 0, y: 0, width: 600, height: 220, fill: '#7dd3fc' });
+    drawCloud(root, 240, 60, 0.85);
+    drawCloud(root, 430, 52, 0.72);
+    // 海水
+    add(root, 'rect', { x: 0, y: 210, width: 600, height: 120, fill: '#0ea5e9' });
+    // 沙滩
+    add(root, 'path', { d: 'M0 325 Q300 300 600 330 L600 420 L0 420 Z', fill: '#fde68a' });
+
+    // 灯塔（差异 1: 灯光颜色）
+    const lh = add(root, 'g', { transform: 'translate(82, 165)' });
+    add(lh, 'polygon', { points: '-30,90 -18,-42 18,-42 30,90', fill: '#ffffff', stroke: '#dc2626', 'stroke-width': 3 });
+    add(lh, 'polygon', { points: '-24,40 -21,12 21,12 24,40', fill: '#ef4444' });
+    const lightCol = isB ? '#34d399' : '#fde047';
+    add(lh, 'polygon', { points: '16,-60 155,-95 155,-25', fill: lightCol, opacity: '0.45' });
+    add(lh, 'rect', { x: -16, y: -74, width: 32, height: 32, rx: 5, fill: lightCol, stroke: '#1e293b', 'stroke-width': 3 });
+    add(lh, 'polygon', { points: '-22,-74 0,-96 22,-74', fill: '#ef4444', stroke: '#991b1b', 'stroke-width': 2.5 });
+
+    // 海岸小铁轨与小火车
+    drawTracks(root, 245);
+    const tr = add(root, 'g', { transform: 'translate(215, 165)' });
+    add(tr, 'rect', { x: 0, y: 20, width: 78, height: 64, rx: 10, fill: '#38bdf8', stroke: '#0284c7', 'stroke-width': 3 });
+    add(tr, 'rect', { x: 78, y: 34, width: 92, height: 50, rx: 10, fill: '#fb7185', stroke: '#be123c', 'stroke-width': 3 });
+    add(tr, 'rect', { x: 132, y: 12, width: 20, height: 24, rx: 4, fill: '#facc15' });
+    [32, 98, 148].forEach((wx) => {
+      add(tr, 'circle', { cx: wx, cy: 88, r: 16, fill: '#fef08a', stroke: '#854d0e', 'stroke-width': 3 });
+    });
+
+    // 小鲸鱼（差异 2: 水花里藏小鱼）
+    const wh = add(root, 'g', { transform: 'translate(135, 318)' });
+    add(wh, 'path', { d: 'M-46 10 Q-20 -26 22 -14 Q48 -6 56 12 L-46 12 Z', fill: '#2563eb', stroke: '#1e3a8a', 'stroke-width': 3 });
+    add(wh, 'circle', { cx: 26, cy: -2, r: 3.5, fill: '#fff' });
+    // 水花
+    add(root, 'path', { d: 'M148 292 Q132 252 115 268 M152 292 Q168 250 185 268', fill: 'none', stroke: '#e0f2fe', 'stroke-width': 6, 'stroke-linecap': 'round' });
+    if (isB) {
+      // 跃出小红鱼
+      const fish = add(root, 'g', { transform: 'translate(168, 282)' });
+      add(fish, 'ellipse', { cx: 0, cy: 0, rx: 14, ry: 9, fill: '#fb7185', stroke: '#be123c', 'stroke-width': 2 });
+      add(fish, 'polygon', { points: '-12,0 -22,-8 -22,8', fill: '#f43f5e' });
+      add(fish, 'circle', { cx: 6, cy: -2, r: 2, fill: '#1e293b' });
+    }
+
+    // 帆船（差异 3: 船帆颜色）
+    const boat = add(root, 'g', { transform: 'translate(486, 260)' });
+    add(boat, 'polygon', { points: '-42,0 42,0 28,24 -28,24', fill: '#92400e', stroke: '#78350f', 'stroke-width': 2.5 });
+    add(boat, 'rect', { x: -3, y: -68, width: 6, height: 68, fill: '#78350f' });
+    add(boat, 'polygon', { points: '0,-64 38,-12 0,-12', fill: isB ? '#a855f7' : '#f97316', stroke: '#fff', 'stroke-width': 2 });
+    add(boat, 'polygon', { points: '-2,-54 -30,-12 -2,-12', fill: '#fde047' });
+
+    // 差异 4: 沙滩小红蟹
+    if (isB) {
+      const crab = add(root, 'g', { transform: 'translate(312, 372)' });
+      add(crab, 'ellipse', { cx: 0, cy: 4, rx: 20, ry: 14, fill: '#ef4444', stroke: '#991b1b', 'stroke-width': 2.5 });
+      add(crab, 'circle', { cx: -7, cy: -12, r: 5, fill: '#fff' });
+      add(crab, 'circle', { cx: 7, cy: -12, r: 5, fill: '#fff' });
+      add(crab, 'circle', { cx: -7, cy: -12, r: 2.3, fill: '#1e293b' });
+      add(crab, 'circle', { cx: 7, cy: -12, r: 2.3, fill: '#1e293b' });
+      add(crab, 'circle', { cx: -24, cy: -10, r: 8, fill: '#ef4444' });
+      add(crab, 'circle', { cx: 24, cy: -10, r: 8, fill: '#ef4444' });
+    } else {
+      add(root, 'circle', { cx: 312, cy: 375, r: 9, fill: '#fbcfe8', stroke: '#ec4899', 'stroke-width': 2 });
+    }
+
+    // 沙滩遮阳伞与海星/冰淇淋（差异 5）
+    const umb = add(root, 'g', { transform: 'translate(430, 355)' });
+    add(umb, 'rect', { x: -3, y: -52, width: 6, height: 65, fill: '#78350f' });
+    add(umb, 'path', { d: 'M-44 -42 Q0 -88 44 -42 Z', fill: '#fb7185', stroke: '#be123c', 'stroke-width': 2.5 });
+    if (isB) {
+      // 草莓冰淇淋
+      const ice = add(root, 'g', { transform: 'translate(495, 368)' });
+      add(ice, 'polygon', { points: '-12,-6 12,-6 0,24', fill: '#f59e0b', stroke: '#b45309', 'stroke-width': 2 });
+      add(ice, 'circle', { cx: 0, cy: -14, r: 14, fill: '#f472b6', stroke: '#db2777', 'stroke-width': 2 });
+      add(ice, 'circle', { cx: 0, cy: -28, r: 5, fill: '#ef4444' });
+    } else {
+      // 橘色海星
+      drawStar(root, 495, 370, 20, 9, '#fb923c', '#c2410c', 2.5);
+    }
+  }
+
+  // 场景 5: 彩虹糖果站台
+  function renderCandyPlatform(root, isB) {
+    add(root, 'rect', { x: 0, y: 0, width: 600, height: 420, fill: '#fce7f3' });
+    add(root, 'rect', { x: 0, y: 295, width: 600, height: 125, fill: '#fbcfe8' });
+    // 空中彩旗（差异 1: 中间小旗）
+    add(root, 'path', { d: 'M30 22 Q300 72 570 22', fill: 'none', stroke: '#9d174d', 'stroke-width': 3 });
+    const flagCols = ['#ef4444', '#f97316', '#fde047', '#4ade80', '#38bdf8'];
+    [110, 205, 300, 395, 490].forEach((fx, idx) => {
+      if (isB && idx === 2) return; // 图 B 缺少中间小旗
+      const fy = idx === 2 ? 47 : (idx === 1 || idx === 3 ? 42 : 31);
+      add(root, 'polygon', {
+        points: `${fx - 20},${fy} ${fx + 20},${fy} ${fx},${fy + 34}`,
+        fill: flagCols[idx], stroke: '#fff', 'stroke-width': 2.5, 'stroke-linejoin': 'round'
+      });
+    });
+
+    // 棒棒糖树（差异 2: 粉 vs 薄荷绿）
+    const lolli = add(root, 'g', { transform: 'translate(92, 198)' });
+    add(lolli, 'rect', { x: -7, y: 26, width: 14, height: 78, rx: 6, fill: '#fff', stroke: '#cbd5e1', 'stroke-width': 2 });
+    add(lolli, 'circle', { cx: 0, cy: 0, r: 40, fill: isB ? '#2dd4bf' : '#f472b6', stroke: '#fff', 'stroke-width': 4 });
+    add(lolli, 'circle', { cx: 0, cy: 0, r: 24, fill: 'none', stroke: '#fff', 'stroke-width': 5, 'stroke-dasharray': '18 10' });
+
+    // 糖果小屋与屋顶大蛋糕（差异 4: 樱桃有/无）
+    add(root, 'rect', { x: 432, y: 192, width: 136, height: 112, rx: 14, fill: '#fef3c7', stroke: '#f59e0b', 'stroke-width': 3 });
+    add(root, 'rect', { x: 472, y: 242, width: 52, height: 62, rx: 10, fill: '#f472b6' });
+    const cup = add(root, 'g', { transform: 'translate(500, 165)' });
+    add(cup, 'polygon', { points: '-36,28 36,28 28,60 -28,60', fill: '#fb923c', stroke: '#c2410c', 'stroke-width': 2.5 });
+    add(cup, 'path', { d: 'M-42 28 Q-20 -12 0 -4 Q20 -12 42 28 Z', fill: '#fff1f2', stroke: '#fb7185', 'stroke-width': 3 });
+    if (!isB) {
+      add(cup, 'circle', { cx: 0, cy: -14, r: 10, fill: '#ef4444', stroke: '#991b1b', 'stroke-width': 2 });
+    }
+
+    drawTracks(root, 314);
+    // 糖果火车
+    const tr = add(root, 'g', { transform: 'translate(215, 174)' });
+    add(tr, 'rect', { x: 10, y: 28, width: 92, height: 86, rx: 16, fill: '#a855f7', stroke: '#7e22ce', 'stroke-width': 3 });
+    add(tr, 'rect', { x: 102, y: 48, width: 108, height: 66, rx: 16, fill: '#38bdf8', stroke: '#0284c7', 'stroke-width': 3 });
+    add(tr, 'rect', { x: 164, y: 16, width: 24, height: 34, rx: 6, fill: '#f472b6' });
+    // 甜甜圈车轮（差异 3: 中间轮子口味）
+    [45, 110, 175].forEach((wx, idx) => {
+      const col = idx === 1 ? (isB ? '#f472b6' : '#78350f') : '#f59e0b';
+      add(tr, 'circle', { cx: wx, cy: 120, r: 24, fill: col, stroke: '#fde68a', 'stroke-width': 4 });
+      add(tr, 'circle', { cx: wx, cy: 120, r: 8, fill: '#fce7f3' });
+    });
+
+    // 站台小猫咪（差异 5: 气球 vs 棒棒糖）
+    const cat = add(root, 'g', { transform: 'translate(148, 305)' });
+    add(cat, 'ellipse', { cx: 0, cy: 26, rx: 18, ry: 22, fill: '#fb923c' });
+    add(cat, 'polygon', { points: '-16,-12 -18,-30 -4,-18', fill: '#fb923c' });
+    add(cat, 'polygon', { points: '16,-12 18,-30 4,-18', fill: '#fb923c' });
+    add(cat, 'circle', { cx: 0, cy: -2, r: 20, fill: '#fdba74', stroke: '#ea580c', 'stroke-width': 2.5 });
+    add(cat, 'circle', { cx: -7, cy: -5, r: 3, fill: '#1e293b' });
+    add(cat, 'circle', { cx: 7, cy: -5, r: 3, fill: '#1e293b' });
+    add(cat, 'polygon', { points: '-3,1 3,1 0,5', fill: '#f43f5e' });
+    if (isB) {
+      // 小手拿彩虹棒棒糖
+      add(root, 'line', { x1: 170, y1: 318, x2: 182, y2: 280, stroke: '#fff', 'stroke-width': 4 });
+      add(root, 'circle', { cx: 184, cy: 266, r: 16, fill: '#38bdf8', stroke: '#fde047', 'stroke-width': 4 });
+    } else {
+      // 小手拿红气球
+      add(root, 'line', { x1: 170, y1: 318, x2: 184, y2: 264, stroke: '#94a3b8', 'stroke-width': 2.5 });
+      add(root, 'ellipse', { cx: 186, cy: 244, rx: 17, ry: 21, fill: '#ef4444', stroke: '#b91c1c', 'stroke-width': 2.5 });
+    }
+  }
+
+  // 场景 6: 星空夜间列车
+  function renderStarryNight(root, isB) {
+    add(root, 'rect', { x: 0, y: 0, width: 600, height: 420, fill: '#1e1b4b' });
+    // 点缀小星星
+    [[220, 48], [295, 86], [380, 44], [545, 48], [180, 120]].forEach(([sx, sy]) => {
+      add(root, 'circle', { cx: sx, cy: sy, r: 3.5, fill: '#fef08a' });
+    });
+
+    // 弯月宝宝（差异 1: 戴睡帽）
+    const moon = add(root, 'g', { transform: 'translate(102, 78)' });
+    add(moon, 'path', { d: 'M-10 -32 A 34 34 0 1 0 28 24 A 26 26 0 1 1 -10 -32 Z', fill: '#fde047' });
+    if (isB) {
+      add(moon, 'polygon', { points: '-26,-26 8,-36 -4,-62', fill: '#38bdf8', stroke: '#bae6fd', 'stroke-width': 2.5 });
+      add(moon, 'circle', { cx: -4, cy: -64, r: 6, fill: '#fff' });
+    }
+
+    // 树枝与猫头鹰（差异 2: 睁眼 vs 闭眼）
+    add(root, 'path', { d: 'M430 138 Q510 120 600 132', fill: 'none', stroke: '#78350f', 'stroke-width': 12, 'stroke-linecap': 'round' });
+    const owl = add(root, 'g', { transform: 'translate(484, 98)' });
+    add(owl, 'ellipse', { cx: 0, cy: 8, rx: 24, ry: 28, fill: '#a16207', stroke: '#713f12', 'stroke-width': 2.5 });
+    add(owl, 'ellipse', { cx: 0, cy: 14, rx: 14, ry: 18, fill: '#fef3c7' });
+    add(owl, 'circle', { cx: -9, cy: -6, r: 8, fill: '#fff' });
+    add(owl, 'circle', { cx: 9, cy: -6, r: 8, fill: '#fff' });
+    if (isB) {
+      add(owl, 'path', { d: 'M-14 -6 Q-9 -1 -4 -6', fill: 'none', stroke: '#1e293b', 'stroke-width': 2.5, 'stroke-linecap': 'round' });
+      add(owl, 'path', { d: 'M4 -6 Q9 -1 14 -6', fill: 'none', stroke: '#1e293b', 'stroke-width': 2.5, 'stroke-linecap': 'round' });
+    } else {
+      add(owl, 'circle', { cx: -9, cy: -6, r: 4, fill: '#1e293b' });
+      add(owl, 'circle', { cx: 9, cy: -6, r: 4, fill: '#1e293b' });
+    }
+    add(owl, 'polygon', { points: '-4,1 4,1 0,7', fill: '#f59e0b' });
+
+    // 夜间草地与铁轨
+    add(root, 'rect', { x: 0, y: 295, width: 600, height: 125, fill: '#14532d' });
+    drawTracks(root, 300);
+
+    // 信号灯（差异 3: 绿灯 vs 黄灯）
+    add(root, 'rect', { x: 506, y: 205, width: 12, height: 98, fill: '#94a3b8' });
+    add(root, 'rect', { x: 492, y: 162, width: 40, height: 64, rx: 12, fill: '#334155', stroke: '#cbd5e1', 'stroke-width': 2.5 });
+    add(root, 'circle', { cx: 512, cy: 194, r: 14, fill: isB ? '#fde047' : '#22c55e', stroke: '#fff', 'stroke-width': 2.5 });
+
+    // 卧铺列车
+    const tr = add(root, 'g', { transform: 'translate(168, 174)' });
+    add(tr, 'rect', { x: 0, y: 24, width: 162, height: 98, rx: 14, fill: '#3b82f6', stroke: '#93c5fd', 'stroke-width': 3 });
+    add(tr, 'rect', { x: 20, y: 42, width: 52, height: 44, rx: 8, fill: '#fef08a' });
+    // 第二扇窗（差异 4: 窗帘拉开有小兔 vs 粉色窗帘）
+    add(tr, 'rect', { x: 84, y: 42, width: 46, height: 44, rx: 8, fill: '#fef08a', stroke: '#1d4ed8', 'stroke-width': 2.5 });
+    if (isB) {
+      add(tr, 'rect', { x: 84, y: 42, width: 46, height: 44, rx: 8, fill: '#f472b6', stroke: '#be185d', 'stroke-width': 2.5 });
+      add(tr, 'line', { x1: 107, y1: 42, x2: 107, y2: 86, stroke: '#be185d', 'stroke-width': 2.5 });
+    } else {
+      add(tr, 'ellipse', { cx: 100, cy: 52, rx: 4, ry: 11, fill: '#fff' });
+      add(tr, 'ellipse', { cx: 114, cy: 52, rx: 4, ry: 11, fill: '#fff' });
+      add(tr, 'circle', { cx: 107, cy: 68, r: 12, fill: '#fff', stroke: '#94a3b8', 'stroke-width': 1.5 });
+      add(tr, 'circle', { cx: 103, cy: 66, r: 2, fill: '#1e293b' });
+      add(tr, 'circle', { cx: 111, cy: 66, r: 2, fill: '#1e293b' });
+    }
+    add(tr, 'rect', { x: 164, y: 36, width: 110, height: 86, rx: 14, fill: '#ef4444', stroke: '#fca5a5', 'stroke-width': 3 });
+    add(tr, 'circle', { cx: 266, cy: 74, r: 10, fill: '#fef08a' });
+    [44, 124, 200, 250].forEach((wx) => {
+      add(tr, 'circle', { cx: wx, cy: 130, r: 20, fill: '#fbbf24', stroke: '#78350f', 'stroke-width': 3.5 });
+    });
+
+    // 小帐篷与萤火虫灯笼（差异 5）
+    add(root, 'polygon', { points: '24,385 68,312 112,385', fill: '#fb923c', stroke: '#ffedd5', 'stroke-width': 2.5 });
+    add(root, 'polygon', { points: '54,385 68,342 82,385', fill: '#7c2d12' });
+    if (isB) {
+      const lant = add(root, 'g', { transform: 'translate(105, 348)' });
+      add(lant, 'circle', { cx: 0, cy: 6, r: 24, fill: '#fde047', opacity: '0.35' });
+      add(lant, 'rect', { x: -11, y: -6, width: 22, height: 24, rx: 6, fill: '#fde047', stroke: '#f59e0b', 'stroke-width': 2.5 });
+      add(lant, 'path', { d: 'M-8 -6 Q0 -18 8 -6', fill: 'none', stroke: '#fef3c7', 'stroke-width': 2.5 });
+    }
+  }
+
+  const RENDERERS = [
+    renderSunnyStation,
+    renderForestBridge,
+    renderDinoPark,
+    renderSeaside,
+    renderCandyPlatform,
+    renderStarryNight
+  ];
+
+  /* ==================== 6. UI 渲染与交互 ==================== */
+  const svgA = document.getElementById('svgA');
+  const svgB = document.getElementById('svgB');
+  const levelStripEl = document.getElementById('levelStrip');
+  const progressTextEl = document.getElementById('progressText');
+  const progressDotsEl = document.getElementById('progressDots');
+  const statusBarEl = document.getElementById('statusBar');
+  const starCountEl = document.getElementById('starCount');
+  const hintBtnEl = document.getElementById('hintBtn');
+  const winBackdropEl = document.getElementById('winBackdrop');
+  const winTitleEl = document.getElementById('winTitle');
+  const winSubEl = document.getElementById('winSub');
+  const nextLevelBtnEl = document.getElementById('nextLevelBtn');
+
+  function renderMarkersOnSvg(svg, level) {
+    let overlay = svg.querySelector('.marker-overlay');
+    if (!overlay) {
+      overlay = add(svg, 'g', { class: 'marker-overlay' });
+    }
+    overlay.innerHTML = '';
+
+    for (const diff of level.diffs) {
+      if (state.foundIds.has(diff.id)) {
+        const g = add(overlay, 'g', { class: 'found-ring', 'data-found-id': diff.id });
+        add(g, 'circle', {
+          cx: diff.cx, cy: diff.cy, r: Math.max(36, diff.r - 12),
+          fill: 'rgba(16, 185, 129, 0.14)',
+          stroke: '#10b981', 'stroke-width': 6
+        });
+        add(g, 'circle', {
+          cx: diff.cx, cy: diff.cy, r: Math.max(30, diff.r - 18),
+          fill: 'none',
+          stroke: '#fef08a', 'stroke-width': 3, 'stroke-dasharray': '10 6'
+        });
+      } else if (state.hintDiffId === diff.id) {
+        const g = add(overlay, 'g', { class: 'hint-ring' });
+        add(g, 'circle', {
+          cx: diff.cx, cy: diff.cy, r: diff.r,
+          fill: 'rgba(250, 204, 21, 0.18)',
+          stroke: '#f59e0b', 'stroke-width': 6, 'stroke-dasharray': '12 7'
+        });
+      }
+    }
+  }
+
+  function renderMarkers() {
+    const level = LEVELS[state.levelIdx];
+    renderMarkersOnSvg(svgA, level);
+    renderMarkersOnSvg(svgB, level);
+  }
+
+  function renderLevelStrip() {
+    levelStripEl.innerHTML = '';
+    LEVELS.forEach((lvl, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'lvl-chip';
+      if (idx === state.levelIdx) btn.classList.add('active');
+      if (state.completedLevels.has(lvl.id)) btn.classList.add('done');
+      const tick = state.completedLevels.has(lvl.id) ? ' ✅' : '';
+      btn.textContent = `${lvl.icon} ${lvl.name}${tick}`;
+      btn.addEventListener('click', () => loadLevel(idx));
+      levelStripEl.appendChild(btn);
+    });
+  }
+
+  function renderProgress() {
+    const level = LEVELS[state.levelIdx];
+    const total = level.diffs.length;
+    const found = state.foundIds.size;
+    progressTextEl.textContent = `找到 ${found}/${total}`;
+    progressDotsEl.innerHTML = '';
+    for (let i = 0; i < total; i++) {
+      const d = document.createElement('span');
+      d.className = 'prog-dot' + (i < found ? ' found' : '');
+      progressDotsEl.appendChild(d);
+    }
+  }
+
+  function loadLevel(idx) {
+    state.levelIdx = (idx + LEVELS.length) % LEVELS.length;
+    state.foundIds.clear();
+    state.missStreak = 0;
+    state.hintDiffId = null;
+    if (state.hintTimer) {
+      clearTimeout(state.hintTimer);
+      state.hintTimer = null;
+    }
+    hintBtnEl.classList.remove('pulse-guide');
+    winBackdropEl.classList.add('hidden');
+
+    const level = LEVELS[state.levelIdx];
+    svgA.innerHTML = '';
+    svgB.innerHTML = '';
+    RENDERERS[state.levelIdx](svgA, false);
+    RENDERERS[state.levelIdx](svgB, true);
+
+    renderMarkers();
+    renderLevelStrip();
+    renderProgress();
+    statusBarEl.textContent = `第 ${state.levelIdx + 1} 关「${level.name.replace(/^\d+\.\s*/, '')}」：找出 ${level.diffs.length} 处不一样！`;
+  }
+
+  function clientToSvgPoint(svg, clientX, clientY) {
+    try {
+      const ctm = svg.getScreenCTM();
+      if (ctm && typeof svg.createSVGPoint === 'function') {
+        const pt = svg.createSVGPoint();
+        pt.x = clientX;
+        pt.y = clientY;
+        const local = pt.matrixTransform(ctm.inverse());
+        return { x: local.x, y: local.y };
+      }
+    } catch (_) {}
+    const rect = svg.getBoundingClientRect();
+    return {
+      x: ((clientX - rect.left) / Math.max(1, rect.width)) * 600,
+      y: ((clientY - rect.top) / Math.max(1, rect.height)) * 420
+    };
+  }
+
+  function showMissRipple(svg, x, y) {
+    const overlay = svg.querySelector('.marker-overlay');
+    if (!overlay) return;
+    const c = add(overlay, 'circle', {
+      cx: x, cy: y, r: 22,
+      fill: 'none', stroke: '#fb7185', 'stroke-width': 4,
+      class: 'miss-ripple'
+    });
+    setTimeout(() => {
+      if (c.parentNode) c.parentNode.removeChild(c);
+    }, 600);
+  }
+
+  function handleSceneTap(svg, e) {
+    if (!winBackdropEl.classList.contains('hidden')) return;
+    ensureAudio();
+
+    const pt = clientToSvgPoint(svg, e.clientX, e.clientY);
+    const level = LEVELS[state.levelIdx];
+
+    let matched = null;
+    let bestDist = Infinity;
+    for (const diff of level.diffs) {
+      if (state.foundIds.has(diff.id)) continue;
+      const dist = Math.hypot(pt.x - diff.cx, pt.y - diff.cy);
+      if (dist <= diff.r && dist < bestDist) {
+        bestDist = dist;
+        matched = diff;
+      }
+    }
+
+    if (matched) {
+      state.foundIds.add(matched.id);
+      state.missStreak = 0;
+      if (state.hintDiffId === matched.id) state.hintDiffId = null;
+      hintBtnEl.classList.remove('pulse-guide');
+
+      playFoundSound();
+      spawnBurst(e.clientX, e.clientY, 18);
+      renderMarkers();
+      renderProgress();
+      statusBarEl.textContent = matched.found;
+      speakText(matched.found);
+
+      if (state.foundIds.size === level.diffs.length) {
+        handleLevelWin(level);
+      }
+    } else {
+      state.missStreak += 1;
+      playMissSound();
+      showMissRipple(svg, pt.x, pt.y);
+      if (state.missStreak >= 3) {
+        hintBtnEl.classList.add('pulse-guide');
+        statusBarEl.textContent = '小提示：如果找不到，可以点一下「💡 提示」按钮哦！';
+      } else {
+        statusBarEl.textContent = '这里一样哦，再看看别的地方～';
+      }
+    }
+  }
+
+  function handleLevelWin(level) {
+    state.completedLevels.add(level.id);
+    state.stars += 1;
+    saveProgress();
+    renderLevelStrip();
+    playWinFanfare();
+    spawnBurst(window.innerWidth * 0.35, window.innerHeight * 0.45, 24);
+    spawnBurst(window.innerWidth * 0.65, window.innerHeight * 0.45, 24);
+
+    const isLast = state.levelIdx === LEVELS.length - 1;
+    winTitleEl.textContent = isLast ? '太棒啦，全部关卡都通关了！' : '太厉害了，全找到啦！';
+    winSubEl.textContent = isLast
+      ? '你是超级厉害的小小火车站侦探！'
+      : `成功完成「${level.name.replace(/^\d+\.\s*/, '')}」，获得 1 颗小星星！`;
+    nextLevelBtnEl.textContent = isLast ? '从第 1 关再玩 ➡️' : '下一关 ➡️';
+    setTimeout(() => {
+      winBackdropEl.classList.remove('hidden');
+    }, 420);
+  }
+
+  /* ==================== 7. 事件绑定 ==================== */
+  svgA.addEventListener('pointerdown', (e) => handleSceneTap(svgA, e));
+  svgB.addEventListener('pointerdown', (e) => handleSceneTap(svgB, e));
+
+  hintBtnEl.addEventListener('click', () => {
+    const now = Date.now();
+    if (now < state.hintCooldownUntil) return;
+    ensureAudio();
+
+    const level = LEVELS[state.levelIdx];
+    const target = level.diffs.find((d) => !state.foundIds.has(d.id));
+    if (!target) return;
+
+    state.hintCooldownUntil = now + 2000;
+    state.hintDiffId = target.id;
+    hintBtnEl.classList.remove('pulse-guide');
+    renderMarkers();
+    statusBarEl.textContent = `💡 提示：${target.hint}`;
+    speakText(target.hint);
+    playTone(880, 0.14, 'sine', 0.2);
+
+    if (state.hintTimer) clearTimeout(state.hintTimer);
+    state.hintTimer = setTimeout(() => {
+      state.hintDiffId = null;
+      renderMarkers();
+    }, 3500);
+  });
+
+  document.getElementById('replayBtn').addEventListener('click', () => {
+    ensureAudio();
+    loadLevel(state.levelIdx);
+  });
+
+  document.getElementById('modalReplayBtn').addEventListener('click', () => {
+    ensureAudio();
+    loadLevel(state.levelIdx);
+  });
+
+  nextLevelBtnEl.addEventListener('click', () => {
+    ensureAudio();
+    loadLevel((state.levelIdx + 1) % LEVELS.length);
+  });
+
+  document.getElementById('muteBtn').addEventListener('click', (e) => {
+    state.muted = !state.muted;
+    e.currentTarget.textContent = state.muted ? '🔇' : '🔊';
+    if (state.muted && 'speechSynthesis' in window) {
+      try { window.speechSynthesis.cancel(); } catch (_) {}
+    }
+  });
+
+  document.getElementById('homeBtn').addEventListener('click', () => {
+    location.href = 'index.html';
+  });
+
+  function fitScenes() {
+    const cards = [document.getElementById('cardA'), document.getElementById('cardB')];
+    cards.forEach((card) => {
+      if (!card || !card.parentElement) return;
+      const slot = card.parentElement;
+      const availW = slot.clientWidth;
+      const availH = slot.clientHeight;
+      if (availW < 40 || availH < 40) return;
+      const cs = getComputedStyle(card);
+      const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth);
+      const padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
+      const innerMaxW = Math.max(40, availW - padX);
+      const innerMaxH = Math.max(40, availH - padY);
+      const ratio = 600 / 420;
+      let svgW = innerMaxW;
+      let svgH = svgW / ratio;
+      if (svgH > innerMaxH) {
+        svgH = innerMaxH;
+        svgW = svgH * ratio;
+      }
+      card.style.width = `${Math.floor(svgW + padX)}px`;
+      card.style.height = `${Math.floor(svgH + padY)}px`;
+    });
+  }
+
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(() => fitScenes()).observe(document.getElementById('boardsGrid'));
+  }
+
+  window.addEventListener('resize', () => {
+    resizeFx();
+    fitScenes();
+  });
+  resizeFx();
+  fitScenes();
+  requestAnimationFrame(tickFx);
+  saveProgress();
+  loadLevel(0);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>动物翻翻乐 · Animal Memory</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  :root {
+    --sky-top: #7dd3fc;
+    --sky-mid: #e0f2fe;
+    --meadow: #bbf7d0;
+    --ink: #432818;
+    --card-bg: rgba(255, 255, 255, 0.94);
+    --shadow-soft: 0 8px 22px rgba(67, 40, 24, 0.13);
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 56%, var(--meadow) 100%);
+    color: var(--ink);
+  }
+
+  #fxCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 40;
+  }
+
+  .app {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: clamp(6px, 1.2vh, 14px) clamp(8px, 1.8vw, 18px);
+    gap: clamp(6px, 1vh, 10px);
+  }
+
+  /* 顶部栏 */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    flex: 0 0 auto;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--card-bg);
+    padding: 6px 14px;
+    border-radius: 999px;
+    box-shadow: 0 4px 0 rgba(67, 40, 24, 0.12);
+  }
+
+  .brand-title {
+    font-size: clamp(16px, 2.1vw, 22px);
+    font-weight: 800;
+    color: #5c3317;
+    white-space: nowrap;
+  }
+
+  .top-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .star-badge {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: #fffbeb;
+    border: 2px solid #fbbf24;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: clamp(14px, 1.6vw, 16px);
+    font-weight: 800;
+    color: #b45309;
+    box-shadow: 0 3px 0 rgba(217, 119, 6, 0.22);
+  }
+
+  .icon-btn {
+    min-width: 48px;
+    height: 44px;
+    border: none;
+    border-radius: 999px;
+    background: var(--card-bg);
+    box-shadow: 0 4px 0 rgba(67, 40, 24, 0.14);
+    font-size: 20px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 12px;
+  }
+  .icon-btn:active { transform: translateY(3px); }
+
+  .home-btn {
+    min-height: 44px;
+    border: none;
+    border-radius: 999px;
+    background: var(--card-bg);
+    color: #5c3317;
+    font-size: clamp(13px, 1.5vw, 15px);
+    font-weight: 800;
+    padding: 8px 14px;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 0 4px 0 rgba(67, 40, 24, 0.14);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .home-btn:active { transform: translateY(3px); }
+
+  /* 工具栏 */
+  .toolbar-card {
+    background: var(--card-bg);
+    border-radius: 22px;
+    padding: clamp(6px, 1vh, 10px) clamp(10px, 1.5vw, 16px);
+    box-shadow: var(--shadow-soft);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    flex: 0 0 auto;
+  }
+
+  .seg-group {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: #f1f5f9;
+    padding: 4px;
+    border-radius: 999px;
+    flex-wrap: wrap;
+  }
+
+  .seg-btn {
+    min-height: 38px;
+    border: none;
+    background: transparent;
+    color: #475569;
+    font-size: clamp(12px, 1.4vw, 14px);
+    font-weight: 800;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 0.1s, background 0.15s, color 0.15s;
+  }
+  .seg-btn.active {
+    background: linear-gradient(180deg, #ff9f43 0%, #f97316 100%);
+    color: #fff;
+    box-shadow: 0 3px 0 #c2410c;
+  }
+  .seg-btn.mode-active {
+    background: linear-gradient(180deg, #60a5fa 0%, #3b82f6 100%);
+    color: #fff;
+    box-shadow: 0 3px 0 #1d4ed8;
+  }
+  .seg-btn:active { transform: translateY(2px); }
+
+  .action-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .action-btn {
+    min-height: 44px;
+    border: none;
+    border-radius: 999px;
+    font-size: clamp(13px, 1.45vw, 15px);
+    font-weight: 800;
+    padding: 7px 14px;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .action-btn:active { transform: translateY(2px); }
+  .action-btn:disabled { opacity: 0.55; cursor: default; transform: none; }
+
+  .btn-amber {
+    background: linear-gradient(180deg, #fcd34d 0%, #f59e0b 100%);
+    color: #5c3317;
+    box-shadow: 0 3px 0 #b45309;
+  }
+  .btn-green {
+    background: linear-gradient(180deg, #4ade80 0%, #22c55e 100%);
+    color: #fff;
+    box-shadow: 0 3px 0 #15803d;
+  }
+  .btn-blue {
+    background: linear-gradient(180deg, #60a5fa 0%, #3b82f6 100%);
+    color: #fff;
+    box-shadow: 0 3px 0 #1d4ed8;
+  }
+
+  /* 状态/计分条 */
+  .hud-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    flex: 0 0 auto;
+  }
+
+  .status-pill {
+    background: rgba(255, 255, 255, 0.9);
+    padding: 5px 15px;
+    border-radius: 999px;
+    font-size: clamp(13px, 1.5vw, 16px);
+    font-weight: 800;
+    color: #5c3317;
+    box-shadow: 0 3px 10px rgba(67, 40, 24, 0.08);
+  }
+
+  .hidden { display: none !important; }
+
+  .player-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: clamp(13px, 1.5vw, 15px);
+    font-weight: 800;
+    background: rgba(255, 255, 255, 0.78);
+    border: 3px solid transparent;
+    transition: transform 0.2s, border-color 0.2s, background 0.2s;
+  }
+  .player-pill.p1.turn {
+    background: #fef2f2;
+    border-color: #f43f5e;
+    transform: scale(1.06);
+  }
+  .player-pill.p2.turn {
+    background: #eff6ff;
+    border-color: #3b82f6;
+    transform: scale(1.06);
+  }
+
+  /* 翻牌主舞台 */
+  .board-wrap {
+    flex: 1 1 0;
+    min-height: 0;
+    background: rgba(255, 255, 255, 0.55);
+    border-radius: 28px;
+    padding: clamp(8px, 1.4vw, 18px);
+    box-shadow: inset 0 2px 10px rgba(255, 255, 255, 0.7), var(--shadow-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .card-grid {
+    display: grid;
+    gap: var(--card-gap, 12px);
+    justify-content: center;
+    align-content: center;
+    touch-action: manipulation;
+  }
+
+  /* 3D 翻牌卡片 */
+  .mem-card {
+    width: var(--card-w, 120px);
+    height: var(--card-h, 142px);
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    padding: 0;
+    touch-action: manipulation;
+  }
+
+  .mem-card-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    transform: perspective(900px) rotateY(0deg);
+    border-radius: clamp(14px, 2vw, 22px);
+  }
+
+  .mem-card.flipped .mem-card-inner,
+  .mem-card.matched .mem-card-inner {
+    transform: perspective(900px) rotateY(180deg);
+  }
+
+  .mem-card.matched .mem-card-inner {
+    animation: matchPop 0.45s ease;
+  }
+  @keyframes matchPop {
+    0% { transform: rotateY(180deg) scale(1); }
+    45% { transform: rotateY(180deg) scale(1.1); }
+    100% { transform: rotateY(180deg) scale(1); }
+  }
+
+  .card-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: clamp(14px, 2vw, 22px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 0 rgba(67, 40, 24, 0.16), 0 10px 18px rgba(67, 40, 24, 0.12);
+    overflow: hidden;
+  }
+
+  .card-back {
+    background: linear-gradient(145deg, #60a5fa 0%, #3b82f6 55%, #6366f1 100%);
+    border: 4px solid #ffffff;
+  }
+  .card-back-pattern {
+    position: absolute;
+    inset: 8px;
+    border-radius: clamp(10px, 1.4vw, 15px);
+    border: 2.5px dashed rgba(255, 255, 255, 0.65);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .card-front {
+    transform: rotateY(180deg);
+    background: #ffffff;
+    border: 4px solid #fde68a;
+    padding: 6% 6% 8%;
+    justify-content: space-between;
+  }
+
+  .mem-card.matched .card-front {
+    border-color: #34d399;
+    box-shadow: 0 6px 0 #10b981, 0 0 0 4px rgba(52, 211, 153, 0.25);
+  }
+
+  .animal-svg {
+    width: 82%;
+    height: 74%;
+    display: block;
+    flex: 1 1 auto;
+  }
+
+  .animal-name {
+    font-size: clamp(12px, calc(var(--card-w, 120px) * 0.155), 21px);
+    font-weight: 900;
+    color: #432818;
+    line-height: 1.1;
+    margin-top: 2px;
+    white-space: nowrap;
+  }
+
+  /* 胜利弹窗 */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.42);
+    z-index: 35;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.hidden { display: none; }
+
+  .toast-banner {
+    background: #fffbeb;
+    border: 4px solid #fbbf24;
+    border-radius: 30px;
+    padding: 24px 28px;
+    max-width: 440px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 18px 40px rgba(67, 40, 24, 0.28);
+    animation: modalPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes modalPop {
+    from { transform: scale(0.7); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .toast-emoji { font-size: 56px; line-height: 1.1; margin-bottom: 6px; }
+  .toast-title { font-size: 26px; font-weight: 900; color: #9a3412; margin-bottom: 6px; }
+  .toast-sub { font-size: 16px; font-weight: 700; color: #78350f; margin-bottom: 18px; line-height: 1.5; }
+  .toast-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+
+  /* 手机横屏紧凑 */
+  @media (max-height: 440px) and (orientation: landscape) {
+    .app { padding: 4px 10px; gap: 4px; }
+    .brand { padding: 4px 10px; }
+    .brand-title { font-size: 14px; }
+    .toolbar-card { padding: 4px 8px; border-radius: 16px; }
+    .seg-btn { min-height: 34px; padding: 4px 9px; font-size: 12px; }
+    .action-btn, .home-btn, .icon-btn { min-height: 36px; height: 36px; font-size: 12px; padding: 4px 10px; }
+    .hud-row { gap: 6px; }
+    .status-pill, .player-pill { padding: 3px 10px; font-size: 12px; }
+    .board-wrap { padding: 6px; border-radius: 18px; }
+  }
+
+  @media (max-width: 520px) {
+    .brand-title { font-size: 16px; }
+    .home-btn { padding: 6px 10px; font-size: 13px; }
+    .toolbar-card { padding: 6px 8px; gap: 6px; justify-content: center; }
+    .seg-btn { padding: 5px 9px; font-size: 12px; }
+    .action-btn { padding: 6px 11px; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+  <canvas id="fxCanvas"></canvas>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1 class="brand-title">🐼 动物翻翻乐</h1>
+      </div>
+      <div class="top-right">
+        <button id="homeBtn" class="home-btn" aria-label="回游戏乐园">🏠 回乐园</button>
+        <div class="star-badge" title="获得的星星">
+          <span>⭐</span>
+          <span id="starCount">0</span>
+        </div>
+        <button id="muteBtn" class="icon-btn" aria-label="开关声音" title="开关声音">🔊</button>
+      </div>
+    </header>
+
+    <section class="toolbar-card">
+      <div id="diffGroup" class="seg-group" aria-label="选择难度">
+        <button class="seg-btn active" data-diff="easy">🌱 简单 2×3</button>
+        <button class="seg-btn" data-diff="medium">🌟 标准 3×4</button>
+        <button class="seg-btn" data-diff="hard">🚀 挑战 4×4</button>
+      </div>
+
+      <div id="modeGroup" class="seg-group" aria-label="选择玩法">
+        <button class="seg-btn mode-active" data-mode="1p">👤 单人闯关</button>
+        <button class="seg-btn" data-mode="2p">👫 亲子双人</button>
+      </div>
+
+      <div class="action-group">
+        <button id="peekBtn" class="action-btn btn-amber">👀 偷看2秒</button>
+        <button id="restartBtn" class="action-btn btn-blue">🔄 新一局</button>
+      </div>
+    </section>
+
+    <div class="hud-row" id="hudRow">
+      <div id="p1Pill" class="player-pill p1 hidden">🐻 宝宝：<span id="p1Score">0</span> 对</div>
+      <div id="statusPill" class="status-pill">翻开两张卡片，帮小动物找到一模一样的好朋友！</div>
+      <div id="p2Pill" class="player-pill p2 hidden">🚂 爸爸妈妈：<span id="p2Score">0</span> 对</div>
+    </div>
+
+    <main id="boardWrap" class="board-wrap">
+      <div id="cardGrid" class="card-grid" role="grid" aria-label="动物翻牌棋盘"></div>
+    </main>
+  </div>
+
+  <div id="winBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+    <div class="toast-banner">
+      <div id="winEmoji" class="toast-emoji">🎉</div>
+      <div id="winTitle" class="toast-title">全部配对成功！</div>
+      <div id="winSub" class="toast-sub">小动物们都找到好朋友啦！</div>
+      <div class="toast-actions">
+        <button id="modalReplayBtn" class="action-btn btn-green">再来一局 🔄</button>
+        <button id="modalHarderBtn" class="action-btn btn-amber">挑战更难 🚀</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORE_KEY = 'animal_memory_v1';
+
+  /* ==================== 1. 12 种卡通动物 SVG 与音效 ==================== */
+  const ANIMALS = [
+    {
+      id: 'cat', name: '小猫', bg: '#ffe4e6',
+      svg: `
+        <polygon points="24,38 22,12 44,28" fill="#fb923c" stroke="#ea580c" stroke-width="3" stroke-linejoin="round"/>
+        <polygon points="76,38 78,12 56,28" fill="#fb923c" stroke="#ea580c" stroke-width="3" stroke-linejoin="round"/>
+        <polygon points="28,34 26,19 39,28" fill="#fda4af"/>
+        <polygon points="72,34 74,19 61,28" fill="#fda4af"/>
+        <circle cx="50" cy="54" r="30" fill="#fdba74" stroke="#ea580c" stroke-width="3"/>
+        <circle cx="38" cy="49" r="4.5" fill="#1e293b"/><circle cx="62" cy="49" r="4.5" fill="#1e293b"/>
+        <circle cx="39.5" cy="47.5" r="1.5" fill="#fff"/><circle cx="63.5" cy="47.5" r="1.5" fill="#fff"/>
+        <polygon points="46,56 54,56 50,61" fill="#f43f5e"/>
+        <path d="M43 65 Q50 71 50 61 Q50 71 57 65" fill="none" stroke="#9a3412" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="18" y1="54" x2="32" y2="56" stroke="#9a3412" stroke-width="2.2" stroke-linecap="round"/>
+        <line x1="18" y1="62" x2="32" y2="61" stroke="#9a3412" stroke-width="2.2" stroke-linecap="round"/>
+        <line x1="82" y1="54" x2="68" y2="56" stroke="#9a3412" stroke-width="2.2" stroke-linecap="round"/>
+        <line x1="82" y1="62" x2="68" y2="61" stroke="#9a3412" stroke-width="2.2" stroke-linecap="round"/>
+      `
+    },
+    {
+      id: 'dog', name: '小狗', bg: '#dbeafe',
+      svg: `
+        <ellipse cx="22" cy="52" rx="12" ry="22" transform="rotate(14 22 52)" fill="#92400e" stroke="#78350f" stroke-width="3"/>
+        <ellipse cx="78" cy="52" rx="12" ry="22" transform="rotate(-14 78 52)" fill="#92400e" stroke="#78350f" stroke-width="3"/>
+        <circle cx="50" cy="52" r="29" fill="#fde68a" stroke="#b45309" stroke-width="3"/>
+        <ellipse cx="50" cy="60" rx="16" ry="12" fill="#fffbeb"/>
+        <circle cx="38" cy="46" r="4.5" fill="#1e293b"/><circle cx="62" cy="46" r="4.5" fill="#1e293b"/>
+        <ellipse cx="50" cy="55" rx="6" ry="4.5" fill="#431407"/>
+        <path d="M46 66 Q50 74 54 66" fill="#fb7185" stroke="#be123c" stroke-width="2"/>
+        <path d="M42 62 Q50 67 58 62" fill="none" stroke="#78350f" stroke-width="2.5" stroke-linecap="round"/>
+      `
+    },
+    {
+      id: 'bear', name: '小熊', bg: '#fef3c7',
+      svg: `
+        <circle cx="26" cy="28" r="12" fill="#b45309" stroke="#78350f" stroke-width="3"/>
+        <circle cx="74" cy="28" r="12" fill="#b45309" stroke="#78350f" stroke-width="3"/>
+        <circle cx="26" cy="28" r="6" fill="#fde68a"/><circle cx="74" cy="28" r="6" fill="#fde68a"/>
+        <circle cx="50" cy="54" r="30" fill="#d97706" stroke="#78350f" stroke-width="3"/>
+        <ellipse cx="50" cy="60" rx="15" ry="11" fill="#fef3c7"/>
+        <circle cx="38" cy="48" r="4.2" fill="#1e293b"/><circle cx="62" cy="48" r="4.2" fill="#1e293b"/>
+        <circle cx="31" cy="56" r="4.5" fill="#fda4af" opacity="0.7"/>
+        <circle cx="69" cy="56" r="4.5" fill="#fda4af" opacity="0.7"/>
+        <ellipse cx="50" cy="56" rx="5.5" ry="4" fill="#431407"/>
+        <path d="M44 64 Q50 69 56 64" fill="none" stroke="#431407" stroke-width="2.5" stroke-linecap="round"/>
+      `
+    },
+    {
+      id: 'rabbit', name: '小兔', bg: '#f3e8ff',
+      svg: `
+        <ellipse cx="36" cy="26" rx="9" ry="22" transform="rotate(-8 36 26)" fill="#fff" stroke="#a855f7" stroke-width="3"/>
+        <ellipse cx="64" cy="26" rx="9" ry="22" transform="rotate(8 64 26)" fill="#fff" stroke="#a855f7" stroke-width="3"/>
+        <ellipse cx="36" cy="27" rx="4.5" ry="14" transform="rotate(-8 36 27)" fill="#fbcfe8"/>
+        <ellipse cx="64" cy="27" rx="4.5" ry="14" transform="rotate(8 64 27)" fill="#fbcfe8"/>
+        <circle cx="50" cy="60" r="26" fill="#ffffff" stroke="#a855f7" stroke-width="3"/>
+        <circle cx="40" cy="56" r="4" fill="#1e293b"/><circle cx="60" cy="56" r="4" fill="#1e293b"/>
+        <circle cx="32" cy="64" r="5" fill="#f9a8d4" opacity="0.75"/><circle cx="68" cy="64" r="5" fill="#f9a8d4" opacity="0.75"/>
+        <polygon points="47,62 53,62 50,66" fill="#ec4899"/>
+        <path d="M44 70 Q50 75 56 70" fill="none" stroke="#6b21a8" stroke-width="2.3" stroke-linecap="round"/>
+      `
+    },
+    {
+      id: 'panda', name: '大熊猫', bg: '#dcfce7',
+      svg: `
+        <circle cx="25" cy="29" r="12" fill="#1e293b"/><circle cx="75" cy="29" r="12" fill="#1e293b"/>
+        <circle cx="50" cy="54" r="30" fill="#ffffff" stroke="#1e293b" stroke-width="3"/>
+        <ellipse cx="36" cy="50" rx="9" ry="11" transform="rotate(-18 36 50)" fill="#1e293b"/>
+        <ellipse cx="64" cy="50" rx="9" ry="11" transform="rotate(18 64 50)" fill="#1e293b"/>
+        <circle cx="37" cy="49" r="3.5" fill="#fff"/><circle cx="63" cy="49" r="3.5" fill="#fff"/>
+        <circle cx="37" cy="49" r="1.7" fill="#1e293b"/><circle cx="63" cy="49" r="1.7" fill="#1e293b"/>
+        <ellipse cx="50" cy="60" rx="5.5" ry="4" fill="#1e293b"/>
+        <circle cx="30" cy="64" r="4.5" fill="#fda4af" opacity="0.8"/><circle cx="70" cy="64" r="4.5" fill="#fda4af" opacity="0.8"/>
+        <path d="M44 68 Q50 73 56 68" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+      `
+    },
+    {
+      id: 'dino', name: '小恐龙', bg: '#d1fae5',
+      svg: `
+        <polygon points="34,24 42,14 48,24" fill="#facc15" stroke="#ca8a04" stroke-width="2"/>
+        <polygon points="48,22 56,12 62,24" fill="#facc15" stroke="#ca8a04" stroke-width="2"/>
+        <circle cx="50" cy="54" r="29" fill="#4ade80" stroke="#15803d" stroke-width="3"/>
+        <ellipse cx="50" cy="67" rx="18" ry="11" fill="#bbf7d0"/>
+        <circle cx="38" cy="47" r="4.5" fill="#1e293b"/><circle cx="62" cy="47" r="4.5" fill="#1e293b"/>
+        <circle cx="39.5" cy="45.5" r="1.5" fill="#fff"/><circle cx="63.5" cy="45.5" r="1.5" fill="#fff"/>
+        <circle cx="44" cy="55" r="2" fill="#15803d"/><circle cx="56" cy="55" r="2" fill="#15803d"/>
+        <path d="M38 62 Q50 72 62 62" fill="none" stroke="#15803d" stroke-width="3" stroke-linecap="round"/>
+      `
+    },
+    {
+      id: 'duck', name: '小鸭', bg: '#e0f2fe',
+      svg: `
+        <path d="M46 22 Q50 10 56 22" fill="none" stroke="#eab308" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="50" cy="54" r="29" fill="#fde047" stroke="#ca8a04" stroke-width="3"/>
+        <circle cx="37" cy="47" r="4.5" fill="#1e293b"/><circle cx="63" cy="47" r="4.5" fill="#1e293b"/>
+        <circle cx="29" cy="56" r="4.5" fill="#fda4af" opacity="0.75"/><circle cx="71" cy="56" r="4.5" fill="#fda4af" opacity="0.75"/>
+        <ellipse cx="50" cy="60" rx="14" ry="8" fill="#fb923c" stroke="#c2410c" stroke-width="2.5"/>
+        <path d="M40 60 Q50 66 60 60" fill="none" stroke="#9a3412" stroke-width="2"/>
+      `
+    },
+    {
+      id: 'frog', name: '小青蛙', bg: '#ecfccb',
+      svg: `
+        <circle cx="32" cy="34" r="13" fill="#84cc16" stroke="#4d7c0f" stroke-width="3"/>
+        <circle cx="68" cy="34" r="13" fill="#84cc16" stroke="#4d7c0f" stroke-width="3"/>
+        <circle cx="32" cy="34" r="7" fill="#fff"/><circle cx="68" cy="34" r="7" fill="#fff"/>
+        <circle cx="32" cy="34" r="3.5" fill="#1e293b"/><circle cx="68" cy="34" r="3.5" fill="#1e293b"/>
+        <ellipse cx="50" cy="60" rx="31" ry="24" fill="#84cc16" stroke="#4d7c0f" stroke-width="3"/>
+        <circle cx="29" cy="60" r="5.5" fill="#fda4af" opacity="0.8"/><circle cx="71" cy="60" r="5.5" fill="#fda4af" opacity="0.8"/>
+        <path d="M35 61 Q50 74 65 61" fill="none" stroke="#365314" stroke-width="3" stroke-linecap="round"/>
+      `
+    },
+    {
+      id: 'fox', name: '小狐狸', bg: '#ffedd5',
+      svg: `
+        <polygon points="22,42 20,13 44,29" fill="#f97316" stroke="#c2410c" stroke-width="3" stroke-linejoin="round"/>
+        <polygon points="78,42 80,13 56,29" fill="#f97316" stroke="#c2410c" stroke-width="3" stroke-linejoin="round"/>
+        <polygon points="26,37 24,19 39,29" fill="#1e293b"/>
+        <polygon points="74,37 76,19 61,29" fill="#1e293b"/>
+        <path d="M20 54 Q50 24 80 54 Q76 80 50 82 Q24 80 20 54 Z" fill="#fb923c" stroke="#c2410c" stroke-width="3"/>
+        <path d="M21 56 Q36 58 50 78 Q64 58 79 56 Q74 80 50 82 Q26 80 21 56 Z" fill="#fff"/>
+        <circle cx="38" cy="49" r="4" fill="#1e293b"/><circle cx="62" cy="49" r="4" fill="#1e293b"/>
+        <circle cx="50" cy="62" r="4.8" fill="#1e293b"/>
+      `
+    },
+    {
+      id: 'elephant', name: '大象', bg: '#cffafe',
+      svg: `
+        <ellipse cx="20" cy="52" rx="15" ry="23" fill="#60a5fa" stroke="#2563eb" stroke-width="3"/>
+        <ellipse cx="80" cy="52" rx="15" ry="23" fill="#60a5fa" stroke="#2563eb" stroke-width="3"/>
+        <ellipse cx="20" cy="54" rx="8" ry="14" fill="#fbcfe8"/><ellipse cx="80" cy="54" rx="8" ry="14" fill="#fbcfe8"/>
+        <circle cx="50" cy="50" r="27" fill="#93c5fd" stroke="#2563eb" stroke-width="3"/>
+        <circle cx="39" cy="45" r="4" fill="#1e293b"/><circle cx="61" cy="45" r="4" fill="#1e293b"/>
+        <path d="M45 52 Q45 78 60 76 Q66 74 62 67" fill="none" stroke="#3b82f6" stroke-width="10" stroke-linecap="round"/>
+        <path d="M45 52 Q45 78 60 76" fill="none" stroke="#93c5fd" stroke-width="5" stroke-linecap="round"/>
+      `
+    },
+    {
+      id: 'penguin', name: '小企鹅', bg: '#e0f2fe',
+      svg: `
+        <circle cx="50" cy="54" r="30" fill="#334155" stroke="#0f172a" stroke-width="3"/>
+        <path d="M27 56 Q34 36 50 44 Q66 36 73 56 Q72 80 50 82 Q28 80 27 56 Z" fill="#ffffff"/>
+        <circle cx="39" cy="49" r="4" fill="#0f172a"/><circle cx="61" cy="49" r="4" fill="#0f172a"/>
+        <circle cx="31" cy="58" r="4.5" fill="#fda4af"/><circle cx="69" cy="58" r="4.5" fill="#fda4af"/>
+        <polygon points="43,56 57,56 50,65" fill="#f97316" stroke="#c2410c" stroke-width="2" stroke-linejoin="round"/>
+      `
+    },
+    {
+      id: 'lion', name: '小狮子', bg: '#fef08a',
+      svg: `
+        <circle cx="50" cy="54" r="34" fill="#ea580c" stroke="#9a3412" stroke-width="3" stroke-dasharray="12 4"/>
+        <circle cx="30" cy="30" r="9" fill="#fbbf24" stroke="#b45309" stroke-width="2.5"/>
+        <circle cx="70" cy="30" r="9" fill="#fbbf24" stroke="#b45309" stroke-width="2.5"/>
+        <circle cx="50" cy="54" r="24" fill="#fcd34d" stroke="#b45309" stroke-width="3"/>
+        <circle cx="40" cy="49" r="3.8" fill="#1e293b"/><circle cx="60" cy="49" r="3.8" fill="#1e293b"/>
+        <polygon points="46,56 54,56 50,61" fill="#78350f"/>
+        <path d="M43 65 Q50 70 57 65" fill="none" stroke="#78350f" stroke-width="2.5" stroke-linecap="round"/>
+      `
+    }
+  ];
+
+  const DIFF_CONFIG = {
+    easy:   { label: '简单', pairs: 3, colsLand: 3, rowsLand: 2, colsPort: 2, rowsPort: 3 },
+    medium: { label: '标准', pairs: 6, colsLand: 4, rowsLand: 3, colsPort: 3, rowsPort: 4 },
+    hard:   { label: '挑战', pairs: 8, colsLand: 4, rowsLand: 4, colsPort: 4, rowsPort: 4 }
+  };
+
+  /* ==================== 2. 状态与存档 ==================== */
+  const state = {
+    diff: 'easy',
+    mode: '1p',           // '1p' | '2p'
+    cards: [],            // [{ uid, animal, flipped, matched }]
+    firstIdx: null,
+    secondIdx: null,
+    locked: false,
+    openingPeek: false,
+    moves: 0,
+    turn: 1,              // 1 | 2 (for 2p)
+    scores: { 1: 0, 2: 0 },
+    muted: false,
+    stars: 0,
+    bestMoves: { easy: null, medium: null, hard: null },
+    wins: { easy: 0, medium: 0, hard: 0 }
+  };
+
+  const activeTimers = new Set();
+  function schedule(fn, ms) {
+    const id = setTimeout(() => {
+      activeTimers.delete(id);
+      fn();
+    }, ms);
+    activeTimers.add(id);
+    return id;
+  }
+  function clearAllTimers() {
+    for (const id of activeTimers) clearTimeout(id);
+    activeTimers.clear();
+  }
+
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (typeof parsed.stars === 'number' && parsed.stars >= 0) state.stars = parsed.stars;
+      if (parsed.bestMoves) state.bestMoves = { ...state.bestMoves, ...parsed.bestMoves };
+      if (parsed.wins) state.wins = { ...state.wins, ...parsed.wins };
+    }
+  } catch (_) {}
+
+  function saveProgress() {
+    starCountEl.textContent = String(state.stars);
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify({
+        stars: state.stars,
+        bestMoves: state.bestMoves,
+        wins: state.wins
+      }));
+    } catch (_) {}
+  }
+
+  /* ==================== 3. Web Audio 拟声与语音 ==================== */
+  let audioCtx = null;
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function playNote(freq, dur = 0.16, type = 'sine', vol = 0.22, delay = 0) {
+    if (state.muted) return;
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const t = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    osc.connect(g).connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + dur + 0.02);
+  }
+
+  function playAnimalSound(animalId) {
+    if (state.muted) return;
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+
+    const slide = (f1, f2, dur, type = 'triangle', vol = 0.2, delay = 0) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(f1, t + delay);
+      osc.frequency.exponentialRampToValueAtTime(f2, t + delay + dur);
+      g.gain.setValueAtTime(0.001, t + delay);
+      g.gain.linearRampToValueAtTime(vol, t + delay + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, t + delay + dur);
+      osc.connect(g).connect(ctx.destination);
+      osc.start(t + delay);
+      osc.stop(t + delay + dur + 0.02);
+    };
+
+    switch (animalId) {
+      case 'cat': slide(620, 920, 0.16, 'sine', 0.2); slide(920, 520, 0.2, 'sine', 0.18, 0.15); break;
+      case 'dog': slide(320, 220, 0.11, 'triangle', 0.22, 0); slide(360, 240, 0.12, 'triangle', 0.22, 0.14); break;
+      case 'duck': slide(440, 390, 0.1, 'sawtooth', 0.12, 0); slide(450, 380, 0.11, 'sawtooth', 0.12, 0.13); break;
+      case 'frog': slide(180, 320, 0.12, 'square', 0.1, 0); slide(190, 350, 0.12, 'square', 0.1, 0.16); break;
+      case 'elephant': slide(260, 580, 0.26, 'sawtooth', 0.13, 0); break;
+      case 'bear':
+      case 'lion': slide(190, 140, 0.22, 'triangle', 0.22, 0); break;
+      default: playNote(523.25, 0.11, 'triangle', 0.2, 0); playNote(659.25, 0.14, 'sine', 0.18, 0.08);
+    }
+  }
+
+  function playMatchChord() {
+    playNote(523.25, 0.16, 'triangle', 0.25, 0);
+    playNote(659.25, 0.18, 'triangle', 0.25, 0.07);
+    playNote(783.99, 0.25, 'sine', 0.24, 0.14);
+  }
+
+  function playMismatchSound() {
+    playNote(290, 0.12, 'sine', 0.14, 0);
+    playNote(240, 0.16, 'sine', 0.12, 0.09);
+  }
+
+  function playWinFanfare() {
+    [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+      playNote(f, 0.3, 'triangle', 0.24, i * 0.09);
+    });
+  }
+
+  let speechTimer = null;
+  function speakText(text) {
+    if (state.muted || !text || !('speechSynthesis' in window)) return;
+    try {
+      const synth = window.speechSynthesis;
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'zh-CN';
+      utter.rate = 0.9;
+      utter.pitch = 1.1;
+      utter.volume = 1;
+
+      const voices = synth.getVoices ? synth.getVoices() : [];
+      const zhVoice = voices.find((v) => /^zh[-_]?CN/i.test(v.lang))
+        || voices.find((v) => /^zh/i.test(v.lang));
+      if (zhVoice) utter.voice = zhVoice;
+
+      const startSpeaking = () => {
+        if (state.muted) return;
+        try { synth.speak(utter); } catch (_) {}
+      };
+
+      if (synth.speaking || synth.pending) {
+        if (speechTimer) {
+          clearTimeout(speechTimer);
+          speechTimer = null;
+        }
+        synth.cancel();
+        speechTimer = setTimeout(() => {
+          speechTimer = null;
+          startSpeaking();
+        }, 80);
+      } else {
+        startSpeaking();
+      }
+    } catch (_) {}
+  }
+
+  /* ==================== 4. Canvas 粒子庆祝 ==================== */
+  const fxCanvas = document.getElementById('fxCanvas');
+  const fxCtx = fxCanvas.getContext('2d');
+  const particles = [];
+  const COLORS = ['#ff595e', '#ffca3a', '#8ac926', '#3b82f6', '#a855f7', '#ec4899'];
+
+  function resizeFx() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    fxCanvas.width = Math.floor(window.innerWidth * dpr);
+    fxCanvas.height = Math.floor(window.innerHeight * dpr);
+    fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function spawnBurst(x, y, count = 16) {
+    for (let i = 0; i < count; i++) {
+      const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+      const spd = 2.4 + Math.random() * 4.5;
+      particles.push({
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 2,
+        g: 0.14,
+        size: 7 + Math.random() * 6,
+        color: COLORS[i % COLORS.length],
+        life: 1,
+        rot: Math.random() * 6.28,
+        vrot: (Math.random() - 0.5) * 0.2
+      });
+    }
+  }
+
+  function tickFx() {
+    fxCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += p.g;
+      p.rot += p.vrot;
+      p.life -= 0.022;
+      if (p.life <= 0) {
+        particles.splice(i, 1);
+        continue;
+      }
+      fxCtx.save();
+      fxCtx.globalAlpha = p.life;
+      fxCtx.translate(p.x, p.y);
+      fxCtx.rotate(p.rot);
+      fxCtx.fillStyle = p.color;
+      fxCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+      fxCtx.restore();
+    }
+    requestAnimationFrame(tickFx);
+  }
+
+  /* ==================== 5. 网格尺寸计算与渲染 ==================== */
+  const boardWrapEl = document.getElementById('boardWrap');
+  const cardGridEl = document.getElementById('cardGrid');
+  const statusPillEl = document.getElementById('statusPill');
+  const starCountEl = document.getElementById('starCount');
+  const p1PillEl = document.getElementById('p1Pill');
+  const p2PillEl = document.getElementById('p2Pill');
+  const p1ScoreEl = document.getElementById('p1Score');
+  const p2ScoreEl = document.getElementById('p2Score');
+  const peekBtnEl = document.getElementById('peekBtn');
+  const winBackdropEl = document.getElementById('winBackdrop');
+  const winTitleEl = document.getElementById('winTitle');
+  const winSubEl = document.getElementById('winSub');
+  const modalHarderBtnEl = document.getElementById('modalHarderBtn');
+
+  function getGridDims() {
+    const cfg = DIFF_CONFIG[state.diff];
+    const isLandscape = boardWrapEl.clientWidth >= boardWrapEl.clientHeight;
+    return isLandscape
+      ? { cols: cfg.colsLand, rows: cfg.rowsLand }
+      : { cols: cfg.colsPort, rows: cfg.rowsPort };
+  }
+
+  function layoutGrid() {
+    const { cols, rows } = getGridDims();
+    const cs = getComputedStyle(boardWrapEl);
+    const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+    const padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+    const availW = Math.max(200, boardWrapEl.clientWidth - padX);
+    const availH = Math.max(160, boardWrapEl.clientHeight - padY);
+    const gap = Math.max(6, Math.min(14, Math.floor(Math.min(availW, availH) * 0.025)));
+
+    const maxW = (availW - gap * (cols - 1)) / cols;
+    const maxH = (availH - gap * (rows - 1)) / rows;
+    // 尽量保持 4:4.6 比例卡片
+    let cardH = Math.min(maxH, maxW * 1.15);
+    let cardW = cardH / 1.15;
+    if (cardW > maxW) {
+      cardW = maxW;
+      cardH = Math.min(maxH, cardW * 1.15);
+    }
+    cardW = Math.max(48, Math.floor(cardW));
+    cardH = Math.max(52, Math.floor(cardH));
+
+    cardGridEl.style.gridTemplateColumns = `repeat(${cols}, ${cardW}px)`;
+    cardGridEl.style.setProperty('--card-w', `${cardW}px`);
+    cardGridEl.style.setProperty('--card-h', `${cardH}px`);
+    cardGridEl.style.setProperty('--card-gap', `${gap}px`);
+  }
+
+  function shuffle(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function renderHud() {
+    if (state.mode === '2p') {
+      p1PillEl.classList.remove('hidden');
+      p2PillEl.classList.remove('hidden');
+      p1ScoreEl.textContent = String(state.scores[1]);
+      p2ScoreEl.textContent = String(state.scores[2]);
+      p1PillEl.classList.toggle('turn', state.turn === 1);
+      p2PillEl.classList.toggle('turn', state.turn === 2);
+    } else {
+      p1PillEl.classList.add('hidden');
+      p2PillEl.classList.add('hidden');
+    }
+  }
+
+  function renderCards() {
+    cardGridEl.innerHTML = '';
+    state.cards.forEach((card, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'mem-card';
+      btn.dataset.idx = String(idx);
+      btn.dataset.animalId = card.animal.id;
+      btn.setAttribute('aria-label', card.flipped || card.matched ? card.animal.name : '动物卡片背面');
+      if (card.flipped) btn.classList.add('flipped');
+      if (card.matched) btn.classList.add('matched');
+
+      btn.innerHTML = `
+        <div class="mem-card-inner">
+          <div class="card-face card-back">
+            <div class="card-back-pattern">
+              <svg width="46%" height="46%" viewBox="0 0 60 60" aria-hidden="true">
+                <polygon points="30,4 37,21 55,22 41,34 46,52 30,42 14,52 19,34 5,22 23,21" fill="#fde047" stroke="#f59e0b" stroke-width="3" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </div>
+          <div class="card-face card-front" style="background:${card.animal.bg}">
+            <svg class="animal-svg" viewBox="0 0 100 100" aria-hidden="true">${card.animal.svg}</svg>
+            <div class="animal-name">${card.animal.name}</div>
+          </div>
+        </div>
+      `;
+      btn.addEventListener('click', () => onCardTap(idx));
+      cardGridEl.appendChild(btn);
+    });
+    layoutGrid();
+  }
+
+  function syncCardClasses() {
+    const nodes = cardGridEl.children;
+    for (let i = 0; i < state.cards.length; i++) {
+      const card = state.cards[i];
+      const node = nodes[i];
+      if (!node) continue;
+      node.classList.toggle('flipped', card.flipped);
+      node.classList.toggle('matched', card.matched);
+      node.setAttribute('aria-label', card.flipped || card.matched ? card.animal.name : '动物卡片背面');
+    }
+  }
+
+  function startNewGame() {
+    clearAllTimers();
+    winBackdropEl.classList.add('hidden');
+    state.firstIdx = null;
+    state.secondIdx = null;
+    state.locked = false;
+    state.openingPeek = false;
+    state.moves = 0;
+    state.turn = 1;
+    state.scores = { 1: 0, 2: 0 };
+    peekBtnEl.disabled = false;
+
+    const cfg = DIFF_CONFIG[state.diff];
+    const chosen = shuffle(ANIMALS).slice(0, cfg.pairs);
+    const deck = shuffle([...chosen, ...chosen]).map((animal, uid) => ({
+      uid,
+      animal,
+      flipped: state.diff === 'easy',
+      matched: false
+    }));
+    state.cards = deck;
+
+    renderCards();
+    renderHud();
+
+    if (state.diff === 'easy') {
+      state.openingPeek = true;
+      statusPillEl.textContent = '先记一记小动物在哪里，马上就要盖住咯！';
+      schedule(() => {
+        if (!state.openingPeek) return;
+        state.openingPeek = false;
+        state.cards.forEach((c) => { if (!c.matched) c.flipped = false; });
+        syncCardClasses();
+        statusPillEl.textContent = state.mode === '2p'
+          ? '轮到 🐻 宝宝 翻牌啦！'
+          : '翻开两张卡片，帮小动物找好朋友！';
+      }, 1400);
+    } else {
+      statusPillEl.textContent = state.mode === '2p'
+        ? '轮到 🐻 宝宝 翻牌啦！'
+        : '翻开两张卡片，帮小动物找好朋友！';
+    }
+  }
+
+  /* ==================== 6. 核心翻牌逻辑 ==================== */
+  function onCardTap(idx) {
+    ensureAudio();
+
+    // 若在简单模式开局 1.4 秒展示期内被直接点击，立即收起其余牌并响应本次点击
+    if (state.openingPeek) {
+      clearAllTimers();
+      state.openingPeek = false;
+      state.cards.forEach((c) => { if (!c.matched) c.flipped = false; });
+    }
+
+    if (state.locked) return;
+    const card = state.cards[idx];
+    if (!card || card.matched || (card.flipped && state.firstIdx === idx)) return;
+
+    card.flipped = true;
+    syncCardClasses();
+    playAnimalSound(card.animal.id);
+
+    if (state.firstIdx === null) {
+      state.firstIdx = idx;
+      speakText(card.animal.name);
+      statusPillEl.textContent = `翻开了「${card.animal.name}」，再找另一只${card.animal.name}吧！`;
+      return;
+    }
+
+    // 翻开第 2 张牌：立即加锁防止连点第 3 张
+    state.secondIdx = idx;
+    state.locked = true;
+    state.moves += 1;
+
+    const firstCard = state.cards[state.firstIdx];
+    const isMatch = firstCard.animal.id === card.animal.id;
+
+    if (isMatch) {
+      firstCard.matched = true;
+      card.matched = true;
+      syncCardClasses();
+
+      const praise = `太棒啦！找到两只${card.animal.name}！`;
+      speakText(praise);
+      playMatchChord();
+
+      const el1 = cardGridEl.children[state.firstIdx];
+      const el2 = cardGridEl.children[state.secondIdx];
+      [el1, el2].forEach((n) => {
+        if (!n) return;
+        const r = n.getBoundingClientRect();
+        spawnBurst(r.left + r.width / 2, r.top + r.height / 2, 14);
+      });
+
+      if (state.mode === '2p') {
+        state.scores[state.turn] += 1;
+        renderHud();
+      }
+
+      state.firstIdx = null;
+      state.secondIdx = null;
+      state.locked = false;
+
+      const allMatched = state.cards.every((c) => c.matched);
+      if (allMatched) {
+        handleWin();
+      } else {
+        statusPillEl.textContent = state.mode === '2p'
+          ? `${praise} ${state.turn === 1 ? '🐻 宝宝' : '🚂 爸爸妈妈'}奖励再翻一次！`
+          : `${praise}（已翻 ${state.moves} 步）`;
+      }
+    } else {
+      speakText(card.animal.name);
+      playMismatchSound();
+      statusPillEl.textContent = `这是「${firstCard.animal.name}」和「${card.animal.name}」，不一样哦～`;
+
+      const i1 = state.firstIdx;
+      const i2 = state.secondIdx;
+      schedule(() => {
+        if (state.cards[i1] && !state.cards[i1].matched) state.cards[i1].flipped = false;
+        if (state.cards[i2] && !state.cards[i2].matched) state.cards[i2].flipped = false;
+        syncCardClasses();
+        state.firstIdx = null;
+        state.secondIdx = null;
+        state.locked = false;
+
+        if (state.mode === '2p') {
+          state.turn = state.turn === 1 ? 2 : 1;
+          renderHud();
+          statusPillEl.textContent = `换手咯！轮到 ${state.turn === 1 ? '🐻 宝宝' : '🚂 爸爸妈妈'} 翻牌！`;
+        } else {
+          statusPillEl.textContent = `记住它们的位置，继续加油！（已翻 ${state.moves} 步）`;
+        }
+      }, 900);
+    }
+  }
+
+  function handleWin() {
+    state.stars += 1;
+    state.wins[state.diff] = (state.wins[state.diff] || 0) + 1;
+    const prevBest = state.bestMoves[state.diff];
+    if (prevBest === null || state.moves < prevBest) {
+      state.bestMoves[state.diff] = state.moves;
+    }
+    saveProgress();
+    playWinFanfare();
+    spawnBurst(window.innerWidth * 0.3, window.innerHeight * 0.4, 24);
+    spawnBurst(window.innerWidth * 0.7, window.innerHeight * 0.4, 24);
+
+    if (state.mode === '2p') {
+      const s1 = state.scores[1];
+      const s2 = state.scores[2];
+      if (s1 > s2) {
+        winTitleEl.textContent = '🐻 宝宝赢啦！';
+      } else if (s2 > s1) {
+        winTitleEl.textContent = '🚂 爸爸妈妈赢啦！';
+      } else {
+        winTitleEl.textContent = '🤝 平局大胜利！';
+      }
+      winSubEl.textContent = `🐻 宝宝 ${s1} 对 · 🚂 爸爸妈妈 ${s2} 对，配合得真棒！`;
+    } else {
+      winTitleEl.textContent = '全部配对成功！';
+      winSubEl.textContent = `你用了 ${state.moves} 步就帮所有小动物找到了好朋友！`;
+    }
+
+    modalHarderBtnEl.style.display = state.diff === 'hard' ? 'none' : 'inline-flex';
+    schedule(() => {
+      winBackdropEl.classList.remove('hidden');
+    }, 450);
+  }
+
+  /* ==================== 7. 控件绑定 ==================== */
+  document.getElementById('diffGroup').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-diff]');
+    if (!btn) return;
+    ensureAudio();
+    state.diff = btn.dataset.diff;
+    document.querySelectorAll('#diffGroup .seg-btn').forEach((b) => {
+      b.classList.toggle('active', b === btn);
+    });
+    startNewGame();
+  });
+
+  document.getElementById('modeGroup').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-mode]');
+    if (!btn) return;
+    ensureAudio();
+    state.mode = btn.dataset.mode;
+    document.querySelectorAll('#modeGroup .seg-btn').forEach((b) => {
+      b.classList.toggle('mode-active', b === btn);
+    });
+    startNewGame();
+  });
+
+  peekBtnEl.addEventListener('click', () => {
+    if (state.locked || state.openingPeek) return;
+    const unmatched = state.cards.filter((c) => !c.matched);
+    if (unmatched.length === 0) return;
+    ensureAudio();
+
+    state.locked = true;
+    state.firstIdx = null;
+    state.secondIdx = null;
+    peekBtnEl.disabled = true;
+
+    state.cards.forEach((c) => { c.flipped = true; });
+    syncCardClasses();
+    statusPillEl.textContent = '👀 快记住小动物的位置，2 秒后盖住哦！';
+    speakText('快记住小动物的位置哦');
+
+    schedule(() => {
+      state.cards.forEach((c) => {
+        if (!c.matched) c.flipped = false;
+      });
+      syncCardClasses();
+      state.locked = false;
+      peekBtnEl.disabled = false;
+      statusPillEl.textContent = '盖住啦！快找出一模一样的好朋友吧！';
+    }, 2000);
+  });
+
+  document.getElementById('restartBtn').addEventListener('click', () => {
+    ensureAudio();
+    startNewGame();
+  });
+
+  document.getElementById('modalReplayBtn').addEventListener('click', () => {
+    ensureAudio();
+    startNewGame();
+  });
+
+  modalHarderBtnEl.addEventListener('click', () => {
+    ensureAudio();
+    state.diff = state.diff === 'easy' ? 'medium' : 'hard';
+    document.querySelectorAll('#diffGroup .seg-btn').forEach((b) => {
+      b.classList.toggle('active', b.dataset.diff === state.diff);
+    });
+    startNewGame();
+  });
+
+  document.getElementById('muteBtn').addEventListener('click', (e) => {
+    state.muted = !state.muted;
+    e.currentTarget.textContent = state.muted ? '🔇' : '🔊';
+    if (state.muted && 'speechSynthesis' in window) {
+      try { window.speechSynthesis.cancel(); } catch (_) {}
+    }
+  });
+
+  document.getElementById('homeBtn').addEventListener('click', () => {
+    location.href = 'index.html';
+  });
+
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(() => layoutGrid()).observe(boardWrapEl);
+  }
+  window.addEventListener('resize', () => {
+    resizeFx();
+    layoutGrid();
+  });
+
+  resizeFx();
+  requestAnimationFrame(tickFx);
+  saveProgress();
+  startNewGame();
+})();
+</script>
+</body>
+</html>

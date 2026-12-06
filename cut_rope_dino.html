@@ -1,0 +1,2102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>割绳子喂小恐龙 · Cut the Rope Dino</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  :root {
+    --sky-top: #7dd3fc;
+    --sky-mid: #e0f2fe;
+    --meadow: #bbf7d0;
+    --ink: #432818;
+    --card-bg: rgba(255, 255, 255, 0.94);
+    --shadow-soft: 0 8px 22px rgba(67, 40, 24, 0.13);
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 56%, var(--meadow) 100%);
+    color: var(--ink);
+  }
+
+  #fxCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 40;
+  }
+
+  .app {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: clamp(6px, 1.2vh, 12px) clamp(8px, 1.8vw, 18px);
+    gap: clamp(6px, 1vh, 10px);
+  }
+
+  /* 顶部栏 */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    flex: 0 0 auto;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--card-bg);
+    padding: 6px 14px;
+    border-radius: 999px;
+    box-shadow: 0 4px 0 rgba(67, 40, 24, 0.12);
+  }
+
+  .brand-title {
+    font-size: clamp(16px, 2.1vw, 22px);
+    font-weight: 800;
+    color: #5c3317;
+    white-space: nowrap;
+  }
+
+  .top-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .star-badge {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: #fffbeb;
+    border: 2px solid #fbbf24;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: clamp(14px, 1.6vw, 16px);
+    font-weight: 800;
+    color: #b45309;
+    box-shadow: 0 3px 0 rgba(217, 119, 6, 0.22);
+  }
+
+  .icon-btn {
+    min-width: 48px;
+    height: 44px;
+    border: none;
+    border-radius: 999px;
+    background: var(--card-bg);
+    box-shadow: 0 4px 0 rgba(67, 40, 24, 0.14);
+    font-size: 20px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 12px;
+  }
+  .icon-btn:active { transform: translateY(3px); }
+
+  .home-btn {
+    min-height: 44px;
+    border: none;
+    border-radius: 999px;
+    background: var(--card-bg);
+    color: #5c3317;
+    font-size: clamp(13px, 1.5vw, 15px);
+    font-weight: 800;
+    padding: 8px 14px;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 0 4px 0 rgba(67, 40, 24, 0.14);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .home-btn:active { transform: translateY(3px); }
+
+  /* 工具栏 */
+  .toolbar-card {
+    background: var(--card-bg);
+    border-radius: 22px;
+    padding: clamp(5px, 0.9vh, 9px) clamp(10px, 1.5vw, 16px);
+    box-shadow: var(--shadow-soft);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    flex: 0 0 auto;
+  }
+
+  .level-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .level-pill {
+    background: #fef3c7;
+    border: 2px solid #f59e0b;
+    color: #92400e;
+    font-size: clamp(13px, 1.5vw, 16px);
+    font-weight: 900;
+    padding: 6px 14px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .star-progress {
+    font-size: 18px;
+    letter-spacing: 2px;
+  }
+
+  .tools-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .action-btn {
+    min-height: 44px;
+    border: none;
+    border-radius: 999px;
+    font-size: clamp(13px, 1.45vw, 15px);
+    font-weight: 800;
+    padding: 7px 14px;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .action-btn:active { transform: translateY(2px); }
+  .btn-amber {
+    background: linear-gradient(180deg, #fcd34d 0%, #f59e0b 100%);
+    color: #5c3317;
+    box-shadow: 0 3px 0 #b45309;
+  }
+  .btn-blue {
+    background: linear-gradient(180deg, #60a5fa 0%, #3b82f6 100%);
+    color: #fff;
+    box-shadow: 0 3px 0 #1d4ed8;
+  }
+  .btn-green {
+    background: linear-gradient(180deg, #4ade80 0%, #22c55e 100%);
+    color: #fff;
+    box-shadow: 0 3px 0 #15803d;
+  }
+  .btn-purple {
+    background: linear-gradient(180deg, #c084fc 0%, #9333ea 100%);
+    color: #fff;
+    box-shadow: 0 3px 0 #6b21a8;
+  }
+
+  .status-pill {
+    align-self: center;
+    background: rgba(255, 255, 255, 0.9);
+    padding: 5px 15px;
+    border-radius: 999px;
+    font-size: clamp(12px, 1.4vw, 15px);
+    font-weight: 800;
+    color: #5c3317;
+    box-shadow: 0 3px 10px rgba(67, 40, 24, 0.08);
+    flex: 0 0 auto;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* 画布舞台 */
+  .stage-slot {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .stage-card {
+    background: var(--card-bg);
+    border-radius: 26px;
+    padding: clamp(5px, 0.9vw, 11px);
+    box-shadow: var(--shadow-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 4px solid #ffffff;
+    overflow: hidden;
+  }
+
+  #gameCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    border-radius: 18px;
+    touch-action: none;
+    cursor: crosshair;
+  }
+
+  /* 弹窗（过关 / 选关） */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    z-index: 35;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.hidden { display: none; }
+
+  .toast-banner {
+    background: #fffbeb;
+    border: 4px solid #fbbf24;
+    border-radius: 30px;
+    padding: 22px 26px;
+    max-width: 520px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 18px 40px rgba(67, 40, 24, 0.28);
+    animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes popIn {
+    from { transform: scale(0.75); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .toast-emoji { font-size: 54px; line-height: 1.1; margin-bottom: 6px; }
+  .toast-title { font-size: 25px; font-weight: 900; color: #9a3412; margin-bottom: 6px; }
+  .toast-sub { font-size: 16px; font-weight: 700; color: #78350f; margin-bottom: 16px; line-height: 1.45; }
+  .toast-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+
+  /* 选关网格 */
+  .level-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin: 12px 0 16px;
+    max-height: 55vh;
+    overflow-y: auto;
+  }
+  @media (min-width: 540px) {
+    .level-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  .level-tile {
+    border: 3px solid #fed7aa;
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 10px 12px;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 56px;
+  }
+  .level-tile.current {
+    border-color: #f97316;
+    background: #fff7ed;
+  }
+  .level-tile.locked {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .lt-name { font-size: 14px; font-weight: 800; color: #432818; }
+  .lt-stars { font-size: 14px; white-space: nowrap; }
+
+  /* 手机横屏紧凑适配 */
+  @media (max-height: 440px) and (orientation: landscape) {
+    .app { padding: 4px 10px; gap: 4px; }
+    .brand { padding: 4px 10px; }
+    .brand-title { font-size: 14px; }
+    .toolbar-card { padding: 4px 8px; border-radius: 16px; }
+    .level-pill { padding: 4px 10px; font-size: 12px; }
+    .action-btn, .home-btn, .icon-btn { min-height: 36px; height: 36px; font-size: 12px; padding: 4px 10px; }
+    .status-pill { display: none; }
+    .stage-card { padding: 4px; border-width: 3px; border-radius: 16px; }
+  }
+
+  @media (max-width: 520px) {
+    .brand-title { font-size: 15px; }
+    .home-btn { padding: 6px 10px; font-size: 13px; }
+    .toolbar-card { padding: 6px 8px; gap: 6px; }
+    .action-btn { padding: 6px 11px; font-size: 12px; }
+    .status-pill { font-size: 12px; padding: 4px 10px; }
+  }
+</style>
+</head>
+<body>
+  <canvas id="fxCanvas"></canvas>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1 class="brand-title">✂️ 割绳子喂小恐龙</h1>
+      </div>
+      <div class="top-right">
+        <button id="homeBtn" class="home-btn" aria-label="回游戏乐园">🏠 回乐园</button>
+        <div class="star-badge" title="收集的星星">
+          <span>⭐</span>
+          <span id="totalStarsEl">0</span>
+        </div>
+        <button id="muteBtn" class="icon-btn" aria-label="开关声音" title="开关声音">🔊</button>
+      </div>
+    </header>
+
+    <section class="toolbar-card">
+      <div class="level-info">
+        <span id="levelPill" class="level-pill">第 1 关 · 摘第一颗果子</span>
+        <span id="curStarsEl" class="star-progress" aria-label="本关星星">☆☆☆</span>
+      </div>
+      <div class="tools-right">
+        <button id="levelsBtn" class="action-btn btn-purple">📋 选关</button>
+        <button id="hintBtn" class="action-btn btn-amber">💡 提示</button>
+        <button id="replayBtn" class="action-btn btn-blue">🔁 重玩</button>
+      </div>
+    </section>
+
+    <div id="statusPill" class="status-pill">划断或点断绳子，把果子送进小恐龙嘴里吧！</div>
+
+    <main id="stageSlot" class="stage-slot">
+      <div id="stageCard" class="stage-card">
+        <canvas id="gameCanvas" width="900" height="600" role="img" aria-label="割绳子喂小恐龙物理画板"></canvas>
+      </div>
+    </main>
+  </div>
+
+  <!-- 过关弹窗 -->
+  <div id="winBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+    <div class="toast-banner">
+      <div id="winEmoji" class="toast-emoji">🦕</div>
+      <div id="winTitle" class="toast-title">真好吃！过关啦！</div>
+      <div id="winSub" class="toast-sub">小恐龙吃到了香甜的果子！</div>
+      <div class="toast-actions">
+        <button id="nextLevelBtn" class="action-btn btn-green">下一关 ➡️</button>
+        <button id="modalReplayBtn" class="action-btn btn-amber">再玩一次</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 选关弹窗 -->
+  <div id="levelsBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="levelsTitle">
+    <div class="toast-banner">
+      <div id="levelsTitle" class="toast-title">🗺️ 选择关卡</div>
+      <div id="levelGrid" class="level-grid"></div>
+      <div class="toast-actions">
+        <button id="closeLevelsBtn" class="action-btn btn-blue">继续游戏</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORE_KEY = 'cut_rope_dino_v1';
+  const WORLD_W = 900;
+  const WORLD_H = 600;
+  const FIXED_DT = 1 / 120;
+  const GRAVITY = 720;
+  const FRUIT_R = 24;
+  const DINO_EAT_R = 72;
+  const DINO_OPEN_R = 190;
+  const STAR_PICK_R = 46;
+  const ROPE_SEGMENTS = 10;
+
+  /* ==================== 1. 10 个物理关卡定义 ==================== */
+  const LEVELS = [
+    {
+      name: '1. 摘第一颗果子',
+      tip: '用手指划过或点一下绳子，果子就会掉进小恐龙嘴里！',
+      fruit: { x: 450, y: 180, kind: 'apple' },
+      dino: { x: 450, y: 515 },
+      ropes: [
+        { ax: 450, ay: 65, len: 115 }
+      ],
+      stars: [
+        { x: 450, y: 248 },
+        { x: 450, y: 322 },
+        { x: 450, y: 396 }
+      ],
+      bubbles: [],
+      mushrooms: [],
+      fans: [],
+      hintSteps: [{ type: 'rope', index: 0, text: '划断中间那根绳子吧！' }]
+    },
+    {
+      name: '2. 荡秋千吃果子',
+      tip: '果子会像荡秋千一样摆过去！划断绳子送进小恐龙嘴里～',
+      fruit: { x: 375, y: 284, kind: 'strawberry' },
+      dino: { x: 490, y: 515 },
+      ropes: [
+        { ax: 450, ay: 120, len: 180 }
+      ],
+      stars: [
+        { x: 430, y: 300 },
+        { x: 485, y: 335 },
+        { x: 495, y: 410 }
+      ],
+      bubbles: [],
+      mushrooms: [],
+      fans: [],
+      hintSteps: [{ type: 'rope', index: 0, text: '等果子往右摆到中间时划断绳子！' }]
+    },
+    {
+      name: '3. 双绳摇篮',
+      tip: '先剪掉左边的绳子让果子荡起来，再剪掉右边的绳子！',
+      fruit: { x: 380, y: 240, kind: 'apple' },
+      dino: { x: 555, y: 515 },
+      ropes: [
+        { ax: 290, ay: 90, len: 175 },
+        { ax: 510, ay: 90, len: 198 }
+      ],
+      stars: [
+        { x: 475, y: 285 },
+        { x: 555, y: 310 },
+        { x: 555, y: 400 }
+      ],
+      bubbles: [],
+      mushrooms: [],
+      fans: [],
+      hintSteps: [
+        { type: 'rope', index: 0, text: '先剪掉左边的绳子！' },
+        { type: 'rope', index: 1, text: '果子荡到右边后，再剪掉剩下的绳子！' }
+      ]
+    },
+    {
+      name: '4. 三绳小金字塔',
+      tip: '先把左右两边的绳子剪掉，最后再剪中间那根绳子！',
+      fruit: { x: 450, y: 180, kind: 'orange' },
+      dino: { x: 450, y: 515 },
+      ropes: [
+        { ax: 275, ay: 70, len: 207 },
+        { ax: 450, ay: 65, len: 115 },
+        { ax: 625, ay: 70, len: 207 }
+      ],
+      stars: [
+        { x: 450, y: 250 },
+        { x: 450, y: 325 },
+        { x: 450, y: 400 }
+      ],
+      bubbles: [],
+      mushrooms: [],
+      fans: [],
+      hintSteps: [
+        { type: 'rope', index: 0, text: '先剪掉左边斜绳！' },
+        { type: 'rope', index: 2, text: '再剪掉右边斜绳！' },
+        { type: 'rope', index: 1, text: '最后剪掉中间的绳子！' }
+      ]
+    },
+    {
+      name: '5. 飞翔的小泡泡',
+      tip: '剪断绳子让泡泡接住果子！升到顶上再点破泡泡，果子掉进恐龙嘴！',
+      fruit: { x: 450, y: 275, kind: 'strawberry' },
+      dino: { x: 450, y: 515 },
+      ropes: [
+        { ax: 450, ay: 185, len: 90 }
+      ],
+      stars: [
+        { x: 450, y: 230 },
+        { x: 450, y: 160 },
+        { x: 450, y: 100 }
+      ],
+      bubbles: [
+        { x: 450, y: 375, r: 46 }
+      ],
+      mushrooms: [],
+      fans: [],
+      hintSteps: [
+        { type: 'rope', index: 0, text: '先划断绳子，让果子掉进泡泡里！' },
+        { type: 'bubble', index: 0, text: '等泡泡带着果子吃到上面的星星后，点破泡泡！' }
+      ]
+    },
+    {
+      name: '6. 泡泡跨峡谷',
+      tip: '剪掉左边绳子让果子荡进泡泡，再剪右边绳子，最后点破泡泡！',
+      fruit: { x: 300, y: 185, kind: 'apple' },
+      dino: { x: 605, y: 515 },
+      ropes: [
+        { ax: 235, ay: 75, len: 128 },
+        { ax: 470, ay: 75, len: 203 }
+      ],
+      stars: [
+        { x: 465, y: 275 },
+        { x: 600, y: 190 },
+        { x: 600, y: 115 }
+      ],
+      bubbles: [
+        { x: 590, y: 255, r: 52 }
+      ],
+      mushrooms: [],
+      fans: [],
+      hintSteps: [
+        { type: 'rope', index: 0, text: '先剪掉左边的绳子！' },
+        { type: 'rope', index: 1, text: '果子钻进泡泡后，剪断右边的绳子！' },
+        { type: 'bubble', index: 0, text: '吃到顶部星星后，点破泡泡喂小恐龙！' }
+      ]
+    },
+    {
+      name: '7. 弹跳小蘑菇',
+      tip: '划断绳子，看小蘑菇蹦床把果子高高弹进小恐龙嘴里！',
+      fruit: { x: 220, y: 155, kind: 'orange' },
+      dino: { x: 635, y: 515 },
+      ropes: [
+        { ax: 220, ay: 55, len: 100 }
+      ],
+      stars: [
+        { x: 335, y: 245 },
+        { x: 435, y: 185 },
+        { x: 545, y: 275 }
+      ],
+      bubbles: [],
+      mushrooms: [
+        { x: 220, y: 425, rx: 50, angle: 16 }
+      ],
+      fans: [],
+      hintSteps: [{ type: 'rope', index: 0, text: '直接划断绳子，果子会跳上蘑菇蹦床哦！' }]
+    },
+    {
+      name: '8. 双菇接力跳',
+      tip: '剪断两根绳子，两朵小蘑菇会接力把果子送到对岸！',
+      fruit: { x: 170, y: 155, kind: 'strawberry' },
+      dino: { x: 735, y: 515 },
+      ropes: [
+        { ax: 170, ay: 42, len: 113 },
+        { ax: 170, ay: 88, len: 67 }
+      ],
+      stars: [
+        { x: 338, y: 120 },
+        { x: 486, y: 315 },
+        { x: 675, y: 205 }
+      ],
+      bubbles: [],
+      mushrooms: [
+        { x: 170, y: 415, rx: 54, angle: 12 },
+        { x: 465, y: 430, rx: 54, angle: 0 }
+      ],
+      fans: [],
+      hintSteps: [
+        { type: 'rope', index: 0, text: '先剪掉一根绳子！' },
+        { type: 'rope', index: 1, text: '再剪掉另一根绳子，看双菇接力！' }
+      ]
+    },
+    {
+      name: '9. 吹风小云朵',
+      tip: '先点左边的吹风小云朵把果子吹到右边，再剪断绳子！',
+      fruit: { x: 330, y: 275, kind: 'apple' },
+      dino: { x: 515, y: 515 },
+      ropes: [
+        { ax: 330, ay: 95, len: 180 }
+      ],
+      stars: [
+        { x: 420, y: 255 },
+        { x: 480, y: 235 },
+        { x: 510, y: 385 }
+      ],
+      bubbles: [],
+      mushrooms: [],
+      fans: [
+        { x: 165, y: 265, angle: 0, range: 460, power: 820 }
+      ],
+      hintSteps: [
+        { type: 'fan', index: 0, text: '点一下左边的小云朵风扇，把果子向右吹！' },
+        { type: 'rope', index: 0, text: '果子飘到右边星星上面时，划断绳子！' }
+      ]
+    },
+    {
+      name: '10. 彩虹大冒险',
+      tip: '划断绳子跳进泡泡升起来，再用吹风小云朵吹向小恐龙上方，点破泡泡！',
+      fruit: { x: 185, y: 155, kind: 'strawberry' },
+      dino: { x: 675, y: 515 },
+      ropes: [
+        { ax: 185, ay: 55, len: 100 }
+      ],
+      stars: [
+        { x: 325, y: 145 },
+        { x: 540, y: 135 },
+        { x: 680, y: 280 }
+      ],
+      bubbles: [
+        { x: 445, y: 255, r: 56 }
+      ],
+      mushrooms: [
+        { x: 185, y: 420, rx: 52, angle: 13 }
+      ],
+      fans: [
+        { x: 295, y: 120, angle: 0, range: 550, power: 1550 }
+      ],
+      hintSteps: [
+        { type: 'rope', index: 0, text: '先划断绳子，让蘑菇把果子弹进泡泡里！' },
+        { type: 'fan', index: 0, text: '泡泡升起来后，点吹风小云朵把果子吹到右边恐龙上方！' },
+        { type: 'bubble', index: 0, text: '果子到恐龙正上方啦，点破泡泡吧！' }
+      ]
+    }
+  ];
+
+  /* ==================== 2. 状态与存档 ==================== */
+  const state = {
+    levelIdx: 0,
+    unlockedCount: 3, // 默认直接开放前 3 关，过关依次解锁
+    bestStars: {},    // { [idx]: 1..3 }
+    muted: false,
+    phase: 'PLAY',    // 'PLAY' | 'WON' | 'LOST_RESET'
+    hintActive: false,
+    hintTimer: null
+  };
+
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (typeof parsed.unlockedCount === 'number') {
+        state.unlockedCount = Math.max(3, Math.min(LEVELS.length, parsed.unlockedCount));
+      }
+      if (parsed.bestStars && typeof parsed.bestStars === 'object') {
+        state.bestStars = parsed.bestStars;
+      }
+    }
+  } catch (_) {}
+
+  function getTotalStars() {
+    return Object.values(state.bestStars).reduce((acc, v) => acc + (Number(v) || 0), 0);
+  }
+
+  function saveProgress() {
+    totalStarsEl.textContent = String(getTotalStars());
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify({
+        unlockedCount: state.unlockedCount,
+        bestStars: state.bestStars
+      }));
+    } catch (_) {}
+  }
+
+  /* ==================== 3. Web Audio & 中文语音 ==================== */
+  let audioCtx = null;
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function playNote(freq, dur = 0.14, type = 'sine', vol = 0.22, delay = 0) {
+    if (state.muted) return;
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const t = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    osc.connect(g).connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + dur + 0.02);
+  }
+
+  function playSnipSound() {
+    playNote(980, 0.05, 'triangle', 0.22, 0);
+    playNote(620, 0.06, 'sine', 0.18, 0.03);
+  }
+
+  function playPopSound() {
+    if (state.muted) return;
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(320, t);
+    osc.frequency.exponentialRampToValueAtTime(860, t + 0.09);
+    g.gain.setValueAtTime(0.25, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+    osc.connect(g).connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.11);
+  }
+
+  function playBounceSound() {
+    if (state.muted) return;
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(220, t);
+    osc.frequency.exponentialRampToValueAtTime(560, t + 0.16);
+    g.gain.setValueAtTime(0.26, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+    osc.connect(g).connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.2);
+  }
+
+  function playStarSound(idx) {
+    const freqs = [659.25, 783.99, 1046.5];
+    playNote(freqs[idx % 3], 0.18, 'triangle', 0.24);
+  }
+
+  function playWindSound() {
+    playNote(360, 0.22, 'sine', 0.12, 0);
+    playNote(480, 0.26, 'sine', 0.1, 0.08);
+  }
+
+  function playEatChomp() {
+    playNote(440, 0.1, 'triangle', 0.25, 0);
+    playNote(587.33, 0.12, 'triangle', 0.25, 0.08);
+    playNote(783.99, 0.22, 'sine', 0.24, 0.16);
+  }
+
+  function playWinFanfare() {
+    [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+      playNote(f, 0.28, 'triangle', 0.24, i * 0.085);
+    });
+  }
+
+  let speechTimer = null;
+  function speakText(text) {
+    if (state.muted || !text || !('speechSynthesis' in window)) return;
+    try {
+      const synth = window.speechSynthesis;
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'zh-CN';
+      utter.rate = 0.92;
+      utter.pitch = 1.1;
+      utter.volume = 1;
+      const voices = synth.getVoices ? synth.getVoices() : [];
+      const zhVoice = voices.find((v) => /^zh[-_]?CN/i.test(v.lang))
+        || voices.find((v) => /^zh/i.test(v.lang));
+      if (zhVoice) utter.voice = zhVoice;
+
+      const run = () => {
+        if (state.muted) return;
+        try { synth.speak(utter); } catch (_) {}
+      };
+      if (synth.speaking || synth.pending) {
+        if (speechTimer) { clearTimeout(speechTimer); speechTimer = null; }
+        synth.cancel();
+        speechTimer = setTimeout(() => { speechTimer = null; run(); }, 80);
+      } else {
+        run();
+      }
+    } catch (_) {}
+  }
+
+  /* ==================== 4. 庆祝粒子（全局 Canvas） ==================== */
+  const fxCanvas = document.getElementById('fxCanvas');
+  const fxCtx = fxCanvas.getContext('2d');
+  const confetti = [];
+  const CONFETTI_COLS = ['#ff595e', '#ffca3a', '#8ac926', '#3b82f6', '#a855f7', '#ec4899'];
+
+  function resizeFx() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    fxCanvas.width = Math.floor(window.innerWidth * dpr);
+    fxCanvas.height = Math.floor(window.innerHeight * dpr);
+    fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function spawnConfetti(x, y, count = 20) {
+    for (let i = 0; i < count; i++) {
+      const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+      const spd = 2.4 + Math.random() * 4.8;
+      confetti.push({
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 2,
+        g: 0.14,
+        size: 7 + Math.random() * 6,
+        color: CONFETTI_COLS[i % CONFETTI_COLS.length],
+        life: 1,
+        rot: Math.random() * 6.28,
+        vrot: (Math.random() - 0.5) * 0.2
+      });
+    }
+  }
+
+  function tickFx() {
+    fxCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    for (let i = confetti.length - 1; i >= 0; i--) {
+      const p = confetti[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += p.g;
+      p.rot += p.vrot;
+      p.life -= 0.02;
+      if (p.life <= 0) {
+        confetti.splice(i, 1);
+        continue;
+      }
+      fxCtx.save();
+      fxCtx.globalAlpha = p.life;
+      fxCtx.translate(p.x, p.y);
+      fxCtx.rotate(p.rot);
+      fxCtx.fillStyle = p.color;
+      fxCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+      fxCtx.restore();
+    }
+    requestAnimationFrame(tickFx);
+  }
+
+  /* ==================== 5. 物理世界数据结构与算法 ==================== */
+  const gameCanvas = document.getElementById('gameCanvas');
+  const ctx = gameCanvas.getContext('2d');
+  const levelPillEl = document.getElementById('levelPill');
+  const curStarsEl = document.getElementById('curStarsEl');
+  const totalStarsEl = document.getElementById('totalStarsEl');
+  const statusPillEl = document.getElementById('statusPill');
+  const winBackdropEl = document.getElementById('winBackdrop');
+  const winTitleEl = document.getElementById('winTitle');
+  const winSubEl = document.getElementById('winSub');
+  const nextLevelBtnEl = document.getElementById('nextLevelBtn');
+  const levelsBackdropEl = document.getElementById('levelsBackdrop');
+  const levelGridEl = document.getElementById('levelGrid');
+
+  let world = null;
+  let slashTrail = [];
+  let worldSparks = [];
+  let windParticles = [];
+  let activePointer = null; // { id, x, y }
+  let resetTimer = null;
+
+  function resizeGameCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    gameCanvas.width = Math.floor(WORLD_W * dpr);
+    gameCanvas.height = Math.floor(WORLD_H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function createRopeNodes(ax, ay, fx, fy, len) {
+    const nodes = [];
+    for (let i = 0; i <= ROPE_SEGMENTS; i++) {
+      const t = i / ROPE_SEGMENTS;
+      const x = ax + (fx - ax) * t;
+      const y = ay + (fy - ay) * t;
+      nodes.push({ x, y, ox: x, oy: y });
+    }
+    return nodes;
+  }
+
+  function loadLevel(idx) {
+    if (resetTimer) { clearTimeout(resetTimer); resetTimer = null; }
+    state.levelIdx = (idx + LEVELS.length) % LEVELS.length;
+    state.phase = 'PLAY';
+    state.hintActive = false;
+    if (state.hintTimer) { clearTimeout(state.hintTimer); state.hintTimer = null; }
+    winBackdropEl.classList.add('hidden');
+    levelsBackdropEl.classList.add('hidden');
+
+    const cfg = LEVELS[state.levelIdx];
+    const fx = cfg.fruit.x;
+    const fy = cfg.fruit.y;
+
+    world = {
+      time: 0,
+      fruit: {
+        x: fx, y: fy, ox: fx, oy: fy,
+        kind: cfg.fruit.kind,
+        inBubble: null,
+        eaten: false,
+        eatAnim: 0
+      },
+      dino: {
+        x: cfg.dino.x,
+        y: cfg.dino.y,
+        mouthOpen: 0,
+        chewTimer: 0,
+        sadTimer: 0
+      },
+      ropes: cfg.ropes.map((r, i) => ({
+        id: i,
+        ax: r.ax,
+        ay: r.ay,
+        len: r.len,
+        segLen: r.len / ROPE_SEGMENTS,
+        cut: false,
+        fade: 1,
+        nodes: createRopeNodes(r.ax, r.ay, fx, fy, r.len),
+        tailA: [],
+        tailB: []
+      })),
+      stars: cfg.stars.map((s, i) => ({
+        id: i, x: s.x, y: s.y, collected: false, popAnim: 0
+      })),
+      bubbles: cfg.bubbles.map((b, i) => ({
+        id: i, x: b.x, y: b.y, r: b.r, active: true, popped: false, carrying: false
+      })),
+      mushrooms: cfg.mushrooms.map((m, i) => ({
+        id: i, x: m.x, y: m.y, rx: m.rx, angle: m.angle, bounceAnim: 0, cooldown: 0
+      })),
+      fans: cfg.fans.map((f, i) => ({
+        id: i, x: f.x, y: f.y, angle: f.angle, range: f.range, power: f.power, timer: 0
+      })),
+      starsGot: 0
+    };
+
+    slashTrail = [];
+    worldSparks = [];
+    windParticles = [];
+    levelPillEl.textContent = `第 ${cfg.name}`;
+    statusPillEl.textContent = cfg.tip;
+    updateStarProgressUi();
+  }
+
+  function updateStarProgressUi() {
+    if (!world) return;
+    const got = world.starsGot;
+    curStarsEl.textContent = '⭐'.repeat(got) + '☆'.repeat(3 - got);
+  }
+
+  function spawnWorldSparks(x, y, color, count = 12) {
+    for (let i = 0; i < count; i++) {
+      const a = (Math.PI * 2 * i) / count + Math.random() * 0.3;
+      const spd = 70 + Math.random() * 140;
+      worldSparks.push({
+        x, y,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd - 40,
+        r: 4 + Math.random() * 4,
+        color,
+        life: 1
+      });
+    }
+  }
+
+  /* 几何相交工具 */
+  function segSegIntersect(ax, ay, bx, by, cx, cy, dx, dy) {
+    const cross = (ux, uy, vx, vy) => ux * vy - uy * vx;
+    const rX = bx - ax, rY = by - ay;
+    const sX = dx - cx, sY = dy - cy;
+    const denom = cross(rX, rY, sX, sY);
+    if (Math.abs(denom) < 1e-6) return false;
+    const qpX = cx - ax, qpY = cy - ay;
+    const t = cross(qpX, qpY, sX, sY) / denom;
+    const u = cross(qpX, qpY, rX, rY) / denom;
+    return t >= 0 && t <= 1 && u >= 0 && u <= 1;
+  }
+
+  function distPointToSeg(px, py, ax, ay, bx, by) {
+    const dx = bx - ax, dy = by - ay;
+    const lenSq = dx * dx + dy * dy;
+    if (lenSq < 1e-6) return Math.hypot(px - ax, py - ay);
+    const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / lenSq));
+    return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+  }
+
+  function cutRope(rope, cutNodeIdx) {
+    if (rope.cut) return;
+    rope.cut = true;
+    rope.fade = 1;
+    const mid = Math.max(1, Math.min(ROPE_SEGMENTS - 1, cutNodeIdx));
+    rope.tailA = rope.nodes.slice(0, mid + 1).map((n) => ({ ...n }));
+    rope.tailB = rope.nodes.slice(mid).map((n) => ({ ...n }));
+    const pt = rope.nodes[mid];
+    playSnipSound();
+    spawnWorldSparks(pt.x, pt.y, '#fef08a', 10);
+  }
+
+  function checkRopeSlash(x1, y1, x2, y2, allowTapRadius = 0) {
+    if (!world || state.phase !== 'PLAY') return false;
+    let didCut = false;
+    for (const rope of world.ropes) {
+      if (rope.cut) continue;
+      for (let i = 0; i < rope.nodes.length - 1; i++) {
+        const a = rope.nodes[i];
+        const b = rope.nodes[i + 1];
+        const hitSwipe = segSegIntersect(x1, y1, x2, y2, a.x, a.y, b.x, b.y);
+        const hitTap = allowTapRadius > 0 && distPointToSeg(x2, y2, a.x, a.y, b.x, b.y) <= allowTapRadius;
+        if (hitSwipe || hitTap) {
+          cutRope(rope, i + 1);
+          didCut = true;
+          break;
+        }
+      }
+    }
+    return didCut;
+  }
+
+  function tryTapDevices(wx, wy) {
+    if (!world || state.phase !== 'PLAY') return false;
+
+    // 1. 优先戳破正在携带水果的泡泡（或任意未破泡泡）
+    for (const b of world.bubbles) {
+      if (!b.active || b.popped) continue;
+      if (Math.hypot(wx - b.x, wy - b.y) <= Math.max(54, b.r + 14)) {
+        b.popped = true;
+        b.active = false;
+        if (world.fruit.inBubble === b) {
+          world.fruit.inBubble = null;
+          // 清除向上漂浮初速，让它自然下落
+          world.fruit.ox = world.fruit.x - (world.fruit.x - world.fruit.ox) * 0.4;
+          world.fruit.oy = world.fruit.y;
+        }
+        playPopSound();
+        spawnWorldSparks(b.x, b.y, '#bae6fd', 14);
+        return true;
+      }
+    }
+
+    // 2. 点击风扇/吹风小云朵
+    for (const fan of world.fans) {
+      if (Math.hypot(wx - fan.x, wy - fan.y) <= 56) {
+        fan.timer = 0.72;
+        playWindSound();
+        const rad = (fan.angle * Math.PI) / 180;
+        for (let k = 0; k < 10; k++) {
+          windParticles.push({
+            x: fan.x + Math.cos(rad) * 32 + (Math.random() - 0.5) * 36,
+            y: fan.y + Math.sin(rad) * 32 + (Math.random() - 0.5) * 36,
+            vx: Math.cos(rad) * (320 + Math.random() * 140),
+            vy: Math.sin(rad) * (320 + Math.random() * 140),
+            life: 0.7
+          });
+        }
+        return true;
+      }
+    }
+
+    return false;
+  }
+
+  /* ==================== 6. 固定步长物理更新 ==================== */
+  function stepPhysics(dt) {
+    if (!world) return;
+    world.time += dt;
+
+    // 更新粒子和刀光
+    for (let i = slashTrail.length - 1; i >= 0; i--) {
+      slashTrail[i].life -= dt * 5;
+      if (slashTrail[i].life <= 0) slashTrail.splice(i, 1);
+    }
+    for (let i = worldSparks.length - 1; i >= 0; i--) {
+      const p = worldSparks[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 380 * dt;
+      p.life -= dt * 2.1;
+      if (p.life <= 0) worldSparks.splice(i, 1);
+    }
+    for (let i = windParticles.length - 1; i >= 0; i--) {
+      const p = windParticles[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.life -= dt * 1.4;
+      if (p.life <= 0) windParticles.splice(i, 1);
+    }
+
+    // 更新蘑菇动画和冷却
+    for (const m of world.mushrooms) {
+      if (m.bounceAnim > 0) m.bounceAnim = Math.max(0, m.bounceAnim - dt * 4);
+      if (m.cooldown > 0) m.cooldown = Math.max(0, m.cooldown - dt);
+    }
+
+    // 更新风扇计时
+    for (const fan of world.fans) {
+      if (fan.timer > 0) {
+        fan.timer = Math.max(0, fan.timer - dt);
+        if (Math.random() < 0.35) {
+          const rad = (fan.angle * Math.PI) / 180;
+          windParticles.push({
+            x: fan.x + Math.cos(rad) * 32 + (Math.random() - 0.5) * 34,
+            y: fan.y + Math.sin(rad) * 32 + (Math.random() - 0.5) * 34,
+            vx: Math.cos(rad) * 380,
+            vy: Math.sin(rad) * 380,
+            life: 0.55
+          });
+        }
+      }
+    }
+
+    // 断掉的绳子淡出并下落
+    for (const r of world.ropes) {
+      if (r.cut && r.fade > 0) {
+        r.fade = Math.max(0, r.fade - dt * 2.5);
+        [r.tailA, r.tailB].forEach((chain, ci) => {
+          for (let j = 0; j < chain.length; j++) {
+            if (ci === 0 && j === 0) continue; // 钉在锚点的一端留住
+            const n = chain[j];
+            const vx = (n.x - n.ox) * 0.985;
+            const vy = (n.y - n.oy) * 0.985;
+            n.ox = n.x;
+            n.oy = n.y;
+            n.x += vx;
+            n.y += vy + GRAVITY * dt * dt;
+          }
+          for (let it = 0; it < 6; it++) {
+            for (let j = 0; j < chain.length - 1; j++) {
+              const a = chain[j], b = chain[j + 1];
+              const dx = b.x - a.x, dy = b.y - a.y;
+              const d = Math.hypot(dx, dy) || 0.001;
+              const diff = (d - r.segLen) / d;
+              if (ci === 0 && j === 0) {
+                b.x -= dx * diff;
+                b.y -= dy * diff;
+              } else {
+                a.x += dx * diff * 0.5;
+                a.y += dy * diff * 0.5;
+                b.x -= dx * diff * 0.5;
+                b.y -= dy * diff * 0.5;
+              }
+            }
+          }
+        });
+      }
+    }
+
+    if (state.phase !== 'PLAY') {
+      if (world.dino.chewTimer > 0) world.dino.chewTimer = Math.max(0, world.dino.chewTimer - dt);
+      return;
+    }
+
+    const f = world.fruit;
+    if (f.eaten) return;
+
+    // 1. 水果 Verlet 积分（重力或泡泡浮力 + 风力）
+    let vx = (f.x - f.ox) / dt;
+    let vy = (f.y - f.oy) / dt;
+    let ax = 0;
+    let ay = GRAVITY;
+
+    if (f.inBubble) {
+      // 柔和向上浮，快到顶时平稳悬停在 y=105 避免飞出屏幕
+      const targetVy = f.y <= 115 ? (105 - f.y) * 2.5 : -105;
+      ay = (targetVy - vy) * 8;
+      vx *= 0.945;
+    } else {
+      vx *= 0.9988;
+      vy *= 0.9988;
+    }
+
+    // 吹风小云朵作用力
+    for (const fan of world.fans) {
+      if (fan.timer <= 0) continue;
+      const rad = (fan.angle * Math.PI) / 180;
+      const dirX = Math.cos(rad);
+      const dirY = Math.sin(rad);
+      const rx = f.x - fan.x;
+      const ry = f.y - fan.y;
+      const along = rx * dirX + ry * dirY;
+      const perp = Math.abs(-rx * dirY + ry * dirX);
+      if (along >= -30 && along <= fan.range && perp <= 125) {
+        const falloff = 1 - Math.max(0, along) / (fan.range * 1.25);
+        ax += dirX * fan.power * falloff;
+        ay += dirY * fan.power * falloff;
+      }
+    }
+
+    f.ox = f.x;
+    f.oy = f.y;
+    const nextVx = vx + ax * dt;
+    const nextVy = vy + ay * dt;
+    f.x += nextVx * dt;
+    f.y += nextVy * dt;
+    // 为 Verlet 保留正确速度快照
+    f.ox = f.x - nextVx * dt;
+    f.oy = f.y - nextVy * dt;
+
+    // 2. 多绳刚性外径约束（保证摆动像真实钟摆、永不过度拉长）
+    for (let it = 0; it < 8; it++) {
+      for (const r of world.ropes) {
+        if (r.cut) continue;
+        const dx = f.x - r.ax;
+        const dy = f.y - r.ay;
+        const dist = Math.hypot(dx, dy) || 0.001;
+        if (dist > r.len) {
+          const pull = dist - r.len;
+          f.x -= (dx / dist) * pull;
+          f.y -= (dy / dist) * pull;
+        }
+      }
+    }
+
+    // 3. 轻柔左右墙壁护栏（防止 5 岁孩子吹太猛飞出左右界）
+    if (f.x < 34) {
+      f.x = 34;
+      if (f.ox < f.x) f.ox = f.x + (f.x - f.ox) * 0.5;
+    } else if (f.x > WORLD_W - 34) {
+      f.x = WORLD_W - 34;
+      if (f.ox > f.x) f.ox = f.x - (f.ox - f.x) * 0.5;
+    }
+
+    // 4. 更新未剪断绳索视觉链（两端分别固定在锚点与果子）
+    for (const r of world.ropes) {
+      if (r.cut) continue;
+      for (let i = 1; i < ROPE_SEGMENTS; i++) {
+        const n = r.nodes[i];
+        const nvx = (n.x - n.ox) * 0.97;
+        const nvy = (n.y - n.oy) * 0.97;
+        n.ox = n.x;
+        n.oy = n.y;
+        n.x += nvx;
+        n.y += nvy + GRAVITY * dt * dt * 0.6;
+      }
+      for (let it = 0; it < 16; it++) {
+        r.nodes[0].x = r.ax;
+        r.nodes[0].y = r.ay;
+        r.nodes[ROPE_SEGMENTS].x = f.x;
+        r.nodes[ROPE_SEGMENTS].y = f.y;
+        for (let i = 0; i < ROPE_SEGMENTS; i++) {
+          const a = r.nodes[i];
+          const b = r.nodes[i + 1];
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const d = Math.hypot(dx, dy) || 0.001;
+          const diff = (d - r.segLen) / d;
+          if (i === 0) {
+            b.x -= dx * diff;
+            b.y -= dy * diff;
+          } else if (i === ROPE_SEGMENTS - 1) {
+            a.x += dx * diff;
+            a.y += dy * diff;
+          } else {
+            a.x += dx * diff * 0.5;
+            a.y += dy * diff * 0.5;
+            b.x -= dx * diff * 0.5;
+            b.y -= dy * diff * 0.5;
+          }
+        }
+      }
+    }
+
+    // 5. 泡泡携带同步 & 碰触进入泡泡
+    if (f.inBubble) {
+      f.inBubble.x = f.x;
+      f.inBubble.y = f.y;
+    } else {
+      for (const b of world.bubbles) {
+        if (!b.active || b.popped) continue;
+        if (Math.hypot(f.x - b.x, f.y - b.y) <= b.r + FRUIT_R * 0.5) {
+          f.inBubble = b;
+          b.carrying = true;
+          playNote(587.33, 0.12, 'sine', 0.18);
+          spawnWorldSparks(b.x, b.y, '#bae6fd', 8);
+          break;
+        }
+      }
+    }
+
+    // 6. 蘑菇蹦床碰撞反弹
+    for (const m of world.mushrooms) {
+      if (m.cooldown > 0) continue;
+      const rad = (m.angle * Math.PI) / 180;
+      const cosA = Math.cos(rad);
+      const sinA = Math.sin(rad);
+      // 把水果中心投影到蘑菇局部坐标系
+      const dx = f.x - m.x;
+      const dy = f.y - m.y;
+      const lx = dx * cosA + dy * sinA;
+      const ly = -dx * sinA + dy * cosA;
+      if (Math.abs(lx) <= m.rx + FRUIT_R * 0.65 && ly >= -FRUIT_R - 14 && ly <= 16) {
+        const curVx = (f.x - f.ox) / dt;
+        const curVy = (f.y - f.oy) / dt;
+        const nx = Math.sin(rad);
+        const ny = -Math.cos(rad);
+        const vn = curVx * nx + curVy * ny;
+        if (vn < 80) {
+          m.cooldown = 0.14;
+          m.bounceAnim = 1;
+          const outNormalSpeed = Math.max(540, Math.min(720, -vn * 0.85 + 220));
+          // 保留一部分切向速度并沿蘑菇法线高弹起
+          const tx = cosA;
+          const ty = sinA;
+          const vt = (curVx * tx + curVy * ty) * 0.72;
+          const newVx = nx * outNormalSpeed + tx * vt;
+          const newVy = ny * outNormalSpeed + ty * vt;
+          f.x = m.x + lx * cosA + nx * (FRUIT_R + 16);
+          f.y = m.y + lx * sinA + ny * (FRUIT_R + 16);
+          f.ox = f.x - newVx * dt;
+          f.oy = f.y - newVy * dt;
+          playBounceSound();
+          spawnWorldSparks(m.x, m.y - 10, '#fda4af', 10);
+        }
+      }
+    }
+
+    // 7. 星星收集
+    for (const s of world.stars) {
+      if (s.collected) continue;
+      if (Math.hypot(f.x - s.x, f.y - s.y) <= STAR_PICK_R) {
+        s.collected = true;
+        s.popAnim = 1;
+        world.starsGot += 1;
+        updateStarProgressUi();
+        playStarSound(world.starsGot - 1);
+        spawnWorldSparks(s.x, s.y, '#fde047', 12);
+      }
+    }
+
+    // 8. 小恐龙张嘴与吃下判定
+    const distDino = Math.hypot(f.x - world.dino.x, f.y - (world.dino.y - 14));
+    const targetOpen = distDino <= DINO_OPEN_R ? 1 : 0;
+    world.dino.mouthOpen += (targetOpen - world.dino.mouthOpen) * Math.min(1, dt * 12);
+
+    if (distDino <= DINO_EAT_R) {
+      f.eaten = true;
+      state.phase = 'WON';
+      world.dino.chewTimer = 1.2;
+      if (f.inBubble) {
+        f.inBubble.active = false;
+        f.inBubble = null;
+      }
+      onLevelWin();
+      return;
+    }
+
+    // 9. 掉出底边界自动友好重玩
+    if (f.y > WORLD_H + 80) {
+      state.phase = 'LOST_RESET';
+      world.dino.sadTimer = 0.85;
+      statusPillEl.textContent = '咦？果子滚走啦～马上给你拿一颗新的！';
+      playNote(280, 0.16, 'sine', 0.16);
+      resetTimer = setTimeout(() => {
+        loadLevel(state.levelIdx);
+      }, 850);
+    }
+  }
+
+  function onLevelWin() {
+    const stars = Math.max(1, world.starsGot);
+    const prev = state.bestStars[state.levelIdx] || 0;
+    if (stars > prev) state.bestStars[state.levelIdx] = stars;
+    if (state.levelIdx + 1 >= state.unlockedCount && state.unlockedCount < LEVELS.length) {
+      state.unlockedCount = state.levelIdx + 2;
+    }
+    saveProgress();
+
+    playEatChomp();
+    setTimeout(() => playWinFanfare(), 160);
+    speakText('真好吃！小恐龙太开心啦！');
+    spawnWorldSparks(world.dino.x, world.dino.y - 30, '#fb7185', 16);
+
+    const rect = gameCanvas.getBoundingClientRect();
+    spawnConfetti(
+      rect.left + (world.dino.x / WORLD_W) * rect.width,
+      rect.top + (world.dino.y / WORLD_H) * rect.height,
+      26
+    );
+
+    const isLast = state.levelIdx === LEVELS.length - 1;
+    winTitleEl.textContent = isLast ? '全关卡大胜利！' : `真好吃！获得 ${'⭐'.repeat(stars)}`;
+    winSubEl.textContent = isLast
+      ? '你喂饱了全部 10 关的小恐龙，真是物理小天才！'
+      : `小恐龙美美地吃到了香甜果子！`;
+    nextLevelBtnEl.textContent = isLast ? '从第 1 关再玩 ➡️' : '下一关 ➡️';
+
+    setTimeout(() => {
+      if (state.phase === 'WON') {
+        winBackdropEl.classList.remove('hidden');
+      }
+    }, 550);
+  }
+
+  /* ==================== 7. Canvas 渲染 ==================== */
+  function drawStarShape(cx, cy, outerR, innerR, fill, stroke) {
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 === 0 ? outerR : innerR;
+      const a = -Math.PI / 2 + (Math.PI * i) / 5;
+      const px = cx + Math.cos(a) * r;
+      const py = cy + Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+    if (stroke) {
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+  }
+
+  function drawDino(d) {
+    ctx.save();
+    ctx.translate(d.x, d.y);
+
+    // 地面草墩与影子
+    ctx.fillStyle = 'rgba(20, 83, 45, 0.2)';
+    ctx.beginPath();
+    ctx.ellipse(0, 44, 58, 13, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 尾巴
+    ctx.fillStyle = '#22c55e';
+    ctx.strokeStyle = '#15803d';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(-36, 16);
+    ctx.quadraticCurveTo(-72, 12, -76, -12);
+    ctx.quadraticCurveTo(-52, -2, -32, -8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // 身体
+    ctx.fillStyle = '#4ade80';
+    ctx.beginPath();
+    ctx.ellipse(0, 12, 46, 36, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // 黄色肚皮
+    ctx.fillStyle = '#fef08a';
+    ctx.beginPath();
+    ctx.ellipse(0, 20, 26, 22, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 头与张大嘴动画
+    const open = d.mouthOpen;
+    const chewBounce = d.chewTimer > 0 ? Math.sin(world.time * 28) * 5 : 0;
+    ctx.save();
+    ctx.translate(0, -24 + chewBounce);
+
+    // 头部轮廓
+    ctx.fillStyle = '#4ade80';
+    ctx.strokeStyle = '#15803d';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, 38, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // 头顶小背刺
+    ctx.fillStyle = '#facc15';
+    [-14, 0, 14].forEach((sx) => {
+      ctx.beginPath();
+      ctx.moveTo(sx - 6, -35);
+      ctx.lineTo(sx, -49);
+      ctx.lineTo(sx + 6, -35);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    });
+
+    // 大眼睛
+    [-16, 16].forEach((ex) => {
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.arc(ex, -13, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.arc(ex, -13, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.arc(ex + 2, -15, 2, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // 嘴巴
+    if (d.sadTimer > 0) {
+      ctx.strokeStyle = '#15803d';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.arc(0, 14, 10, Math.PI * 1.15, Math.PI * 1.85);
+      ctx.stroke();
+    } else if (open > 0.15 || d.chewTimer > 0) {
+      const mouthH = d.chewTimer > 0 ? 12 + Math.abs(Math.sin(world.time * 20)) * 10 : 8 + open * 20;
+      ctx.fillStyle = '#fb7185';
+      ctx.strokeStyle = '#9f1239';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(0, 10, 20, mouthH, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      // 小白牙
+      ctx.fillStyle = '#fff';
+      [-9, 9].forEach((tx) => {
+        ctx.beginPath();
+        ctx.moveTo(tx - 4, 10 - mouthH + 2);
+        ctx.lineTo(tx, 10 - mouthH + 9);
+        ctx.lineTo(tx + 4, 10 - mouthH + 2);
+        ctx.closePath();
+        ctx.fill();
+      });
+    } else {
+      ctx.strokeStyle = '#15803d';
+      ctx.lineWidth = 3.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(0, 6, 13, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+    }
+    ctx.restore();
+    ctx.restore();
+  }
+
+  function drawFruit(f) {
+    if (f.eaten) return;
+    ctx.save();
+    ctx.translate(f.x, f.y);
+
+    // 叶子
+    ctx.fillStyle = '#22c55e';
+    ctx.strokeStyle = '#15803d';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.ellipse(7, -FRUIT_R - 3, 10, 5, -0.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    if (f.kind === 'orange') {
+      ctx.fillStyle = '#fb923c';
+      ctx.strokeStyle = '#c2410c';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, FRUIT_R, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else if (f.kind === 'strawberry') {
+      ctx.fillStyle = '#f43f5e';
+      ctx.strokeStyle = '#be123c';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(0, FRUIT_R + 3);
+      ctx.bezierCurveTo(-FRUIT_R - 4, 4, -FRUIT_R, -FRUIT_R, 0, -FRUIT_R + 4);
+      ctx.bezierCurveTo(FRUIT_R, -FRUIT_R, FRUIT_R + 4, 4, 0, FRUIT_R + 3);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#fef08a';
+      [[-8, -4], [8, -4], [0, 8]].forEach(([sx, sy]) => {
+        ctx.beginPath();
+        ctx.arc(sx, sy, 2.3, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    } else {
+      // 糖果红苹果
+      ctx.fillStyle = '#ef4444';
+      ctx.strokeStyle = '#991b1b';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.arc(0, 1, FRUIT_R, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.45)';
+      ctx.beginPath();
+      ctx.ellipse(-8, -8, 6, 9, -0.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 可爱小表情
+    ctx.fillStyle = '#1e293b';
+    ctx.beginPath();
+    ctx.arc(-7, 0, 2.8, 0, Math.PI * 2);
+    ctx.arc(7, 0, 2.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 2.2;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(0, 4, 5, 0.1 * Math.PI, 0.9 * Math.PI);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function renderWorld() {
+    if (!world) return;
+    // 背景天空与草地
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, WORLD_H);
+    skyGrad.addColorStop(0, '#bae6fd');
+    skyGrad.addColorStop(0.78, '#e0f2fe');
+    skyGrad.addColorStop(0.79, '#86efac');
+    skyGrad.addColorStop(1, '#4ade80');
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+    // 背景白云装饰
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+    [[140, 82, 1], [740, 96, 0.85]].forEach(([cx, cy, s]) => {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(s, s);
+      ctx.beginPath();
+      ctx.arc(-22, 4, 22, 0, Math.PI * 2);
+      ctx.arc(6, -6, 28, 0, Math.PI * 2);
+      ctx.arc(32, 4, 20, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+
+    // 蘑菇蹦床
+    for (const m of world.mushrooms) {
+      ctx.save();
+      ctx.translate(m.x, m.y);
+      ctx.rotate((m.angle * Math.PI) / 180);
+      const squash = 1 - m.bounceAnim * 0.25;
+      ctx.scale(1 + m.bounceAnim * 0.15, squash);
+
+      // 蘑菇柄
+      ctx.fillStyle = '#fef3c7';
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(-15, 0, 30, 38, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      // 蘑菇伞盖
+      ctx.fillStyle = '#fb7185';
+      ctx.strokeStyle = '#be123c';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, m.rx, 20, 0, Math.PI, Math.PI * 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // 白色波点
+      ctx.fillStyle = '#fff';
+      [-22, 0, 22].forEach((px, i) => {
+        ctx.beginPath();
+        ctx.arc(px, i === 1 ? -11 : -7, 5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+    }
+
+    // 风扇 / 吹风小云朵
+    for (const fan of world.fans) {
+      ctx.save();
+      ctx.translate(fan.x, fan.y);
+      const rad = (fan.angle * Math.PI) / 180;
+      // 方向光锥提示
+      ctx.save();
+      ctx.rotate(rad);
+      ctx.fillStyle = fan.timer > 0 ? 'rgba(56, 189, 248, 0.22)' : 'rgba(255, 255, 255, 0.25)';
+      ctx.beginPath();
+      ctx.moveTo(22, -26);
+      ctx.lineTo(145, -52);
+      ctx.lineTo(145, 52);
+      ctx.lineTo(22, 26);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      const scalePulse = fan.timer > 0 ? 1 + Math.sin(world.time * 32) * 0.08 : 1;
+      ctx.scale(scalePulse, scalePulse);
+      ctx.fillStyle = '#fff';
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(-14, 4, 22, 0, Math.PI * 2);
+      ctx.arc(8, -10, 24, 0, Math.PI * 2);
+      ctx.arc(22, 6, 20, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // 小箭头表示风向
+      ctx.save();
+      ctx.rotate(rad);
+      ctx.fillStyle = '#0284c7';
+      ctx.font = 'bold 20px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('💨', 6, 2);
+      ctx.restore();
+      ctx.restore();
+    }
+
+    // 星星
+    for (const s of world.stars) {
+      if (s.collected) continue;
+      const bob = Math.sin(world.time * 4 + s.id) * 4;
+      drawStarShape(s.x, s.y + bob, 22, 10, '#fde047', '#d97706');
+    }
+
+    // 绳索
+    for (const r of world.ropes) {
+      if (!r.cut) {
+        ctx.strokeStyle = '#b45309';
+        ctx.lineWidth = 7;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        r.nodes.forEach((n, idx) => {
+          if (idx === 0) ctx.moveTo(n.x, n.y);
+          else ctx.lineTo(n.x, n.y);
+        });
+        ctx.stroke();
+
+        ctx.strokeStyle = '#fcd34d';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([8, 8]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      } else if (r.fade > 0) {
+        ctx.save();
+        ctx.globalAlpha = r.fade;
+        ctx.strokeStyle = '#b45309';
+        ctx.lineWidth = 6;
+        ctx.lineCap = 'round';
+        [r.tailA, r.tailB].forEach((chain) => {
+          if (chain.length < 2) return;
+          ctx.beginPath();
+          chain.forEach((n, idx) => {
+            if (idx === 0) ctx.moveTo(n.x, n.y);
+            else ctx.lineTo(n.x, n.y);
+          });
+          ctx.stroke();
+        });
+        ctx.restore();
+      }
+
+      // 锚点钉子
+      ctx.fillStyle = '#fb923c';
+      ctx.strokeStyle = '#7c2d12';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(r.ax, r.ay, 12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // 小恐龙
+    drawDino(world.dino);
+
+    // 水果
+    drawFruit(world.fruit);
+
+    // 泡泡（画在水果外层呈现半透明包裹感）
+    for (const b of world.bubbles) {
+      if (!b.active || b.popped) continue;
+      const pulse = Math.sin(world.time * 4 + b.id) * 2;
+      ctx.save();
+      ctx.fillStyle = 'rgba(125, 211, 252, 0.34)';
+      ctx.strokeStyle = '#0ea5e9';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.r + pulse, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+      ctx.beginPath();
+      ctx.ellipse(b.x - b.r * 0.36, b.y - b.r * 0.36, 9, 5, -0.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 风粒子
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+    ctx.lineWidth = 4;
+    ctx.lineCap = 'round';
+    for (const p of windParticles) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(p.x - p.vx * 0.04, p.y - p.vy * 0.04);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 火花粒子
+    for (const p of worldSparks) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 割绳刀光
+    if (slashTrail.length >= 2) {
+      ctx.save();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 7;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.shadowColor = '#fde047';
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      slashTrail.forEach((pt, i) => {
+        if (i === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      });
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 提示引导动画（第 1 关自动微弱引导，或点提示按钮激活）
+    if (state.hintActive && state.phase === 'PLAY') {
+      drawHintGuide();
+    }
+  }
+
+  function drawHintGuide() {
+    const cfg = LEVELS[state.levelIdx];
+    const step = findCurrentHintStep(cfg);
+    if (!step) return;
+    const pulse = 0.5 + 0.5 * Math.sin(world.time * 7);
+
+    ctx.save();
+    if (step.type === 'rope') {
+      const r = world.ropes[step.index];
+      if (r && !r.cut && r.nodes.length >= 2) {
+        const mid = r.nodes[Math.floor(r.nodes.length / 2)];
+        const swipeX = Math.sin(world.time * 5) * 32;
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 4;
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath();
+        ctx.moveTo(mid.x - 42, mid.y - 16);
+        ctx.lineTo(mid.x + 42, mid.y + 16);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.font = 'bold 28px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('✂️', mid.x + swipeX, mid.y);
+      }
+    } else if (step.type === 'bubble') {
+      const b = world.bubbles[step.index];
+      if (b && b.active && !b.popped) {
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r + 10 + pulse * 10, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.font = 'bold 26px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('👆', b.x, b.y + 8);
+      }
+    } else if (step.type === 'fan') {
+      const fan = world.fans[step.index];
+      if (fan) {
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.arc(fan.x, fan.y, 44 + pulse * 10, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.font = 'bold 26px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('👆', fan.x, fan.y + 38);
+      }
+    }
+    ctx.restore();
+  }
+
+  function findCurrentHintStep(cfg) {
+    for (const s of cfg.hintSteps) {
+      if (s.type === 'rope' && world.ropes[s.index] && !world.ropes[s.index].cut) return s;
+      if (s.type === 'fan' && world.fans[s.index] && world.fruit.x < 560) return s;
+      if (s.type === 'bubble' && world.bubbles[s.index] && world.bubbles[s.index].active) return s;
+    }
+    return cfg.hintSteps[0];
+  }
+
+  /* ==================== 8. 主循环与输入事件 ==================== */
+  let lastTs = performance.now();
+  let accum = 0;
+
+  function mainLoop(now) {
+    const rawDt = Math.min(0.05, Math.max(0, (now - lastTs) / 1000));
+    lastTs = now;
+    accum += rawDt;
+    while (accum >= FIXED_DT) {
+      stepPhysics(FIXED_DT);
+      accum -= FIXED_DT;
+    }
+    renderWorld();
+    requestAnimationFrame(mainLoop);
+  }
+
+  function clientToWorld(clientX, clientY) {
+    const rect = gameCanvas.getBoundingClientRect();
+    return {
+      x: ((clientX - rect.left) / Math.max(1, rect.width)) * WORLD_W,
+      y: ((clientY - rect.top) / Math.max(1, rect.height)) * WORLD_H
+    };
+  }
+
+  gameCanvas.addEventListener('pointerdown', (e) => {
+    ensureAudio();
+    const pt = clientToWorld(e.clientX, e.clientY);
+    try { gameCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+
+    // 优先检查泡泡或风扇点击
+    if (tryTapDevices(pt.x, pt.y)) {
+      activePointer = null;
+      return;
+    }
+
+    // 开启滑动切割，同时支持 5 岁小孩直接“轻点绳子剪断”兜底
+    activePointer = { id: e.pointerId, x: pt.x, y: pt.y };
+    slashTrail.push({ x: pt.x, y: pt.y, life: 1 });
+    checkRopeSlash(pt.x, pt.y, pt.x, pt.y, 28);
+  });
+
+  gameCanvas.addEventListener('pointermove', (e) => {
+    if (!activePointer || activePointer.id !== e.pointerId) return;
+    const pt = clientToWorld(e.clientX, e.clientY);
+    slashTrail.push({ x: pt.x, y: pt.y, life: 1 });
+    if (slashTrail.length > 16) slashTrail.shift();
+    checkRopeSlash(activePointer.x, activePointer.y, pt.x, pt.y, 0);
+    activePointer.x = pt.x;
+    activePointer.y = pt.y;
+  });
+
+  function endPointer(e) {
+    if (activePointer && activePointer.id === e.pointerId) {
+      activePointer = null;
+    }
+  }
+  gameCanvas.addEventListener('pointerup', endPointer);
+  gameCanvas.addEventListener('pointercancel', endPointer);
+
+  /* ==================== 9. UI 控件与选关 ==================== */
+  function openLevelSelect() {
+    levelGridEl.innerHTML = '';
+    LEVELS.forEach((lvl, idx) => {
+      const unlocked = idx < state.unlockedCount;
+      const stars = state.bestStars[idx] || 0;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'level-tile' + (idx === state.levelIdx ? ' current' : '') + (!unlocked ? ' locked' : '');
+      btn.disabled = !unlocked;
+      const starText = unlocked ? ('⭐'.repeat(stars) + '☆'.repeat(3 - stars)) : '🔒';
+      btn.innerHTML = `<span class="lt-name">${lvl.name}</span><span class="lt-stars">${starText}</span>`;
+      if (unlocked) {
+        btn.addEventListener('click', () => {
+          ensureAudio();
+          loadLevel(idx);
+        });
+      }
+      levelGridEl.appendChild(btn);
+    });
+    levelsBackdropEl.classList.remove('hidden');
+  }
+
+  document.getElementById('levelsBtn').addEventListener('click', () => {
+    ensureAudio();
+    openLevelSelect();
+  });
+
+  document.getElementById('closeLevelsBtn').addEventListener('click', () => {
+    levelsBackdropEl.classList.add('hidden');
+  });
+
+  document.getElementById('hintBtn').addEventListener('click', () => {
+    ensureAudio();
+    if (!world || state.phase !== 'PLAY') return;
+    state.hintActive = true;
+    const step = findCurrentHintStep(LEVELS[state.levelIdx]);
+    if (step) {
+      statusPillEl.textContent = `💡 提示：${step.text}`;
+      speakText(step.text);
+    }
+    if (state.hintTimer) clearTimeout(state.hintTimer);
+    state.hintTimer = setTimeout(() => { state.hintActive = false; }, 5000);
+  });
+
+  document.getElementById('replayBtn').addEventListener('click', () => {
+    ensureAudio();
+    loadLevel(state.levelIdx);
+  });
+
+  document.getElementById('modalReplayBtn').addEventListener('click', () => {
+    ensureAudio();
+    loadLevel(state.levelIdx);
+  });
+
+  nextLevelBtnEl.addEventListener('click', () => {
+    ensureAudio();
+    loadLevel((state.levelIdx + 1) % LEVELS.length);
+  });
+
+  document.getElementById('muteBtn').addEventListener('click', (e) => {
+    state.muted = !state.muted;
+    e.currentTarget.textContent = state.muted ? '🔇' : '🔊';
+    if (state.muted && 'speechSynthesis' in window) {
+      try { window.speechSynthesis.cancel(); } catch (_) {}
+    }
+  });
+
+  document.getElementById('homeBtn').addEventListener('click', () => {
+    location.href = 'index.html';
+  });
+
+  function fitStage() {
+    const slot = document.getElementById('stageSlot');
+    const card = document.getElementById('stageCard');
+    if (!slot || !card) return;
+    const availW = slot.clientWidth;
+    const availH = slot.clientHeight;
+    if (availW < 60 || availH < 60) return;
+    const cs = getComputedStyle(card);
+    const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth);
+    const padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
+    const innerMaxW = Math.max(60, availW - padX);
+    const innerMaxH = Math.max(60, availH - padY);
+    const ratio = WORLD_W / WORLD_H;
+    let w = innerMaxW;
+    let h = w / ratio;
+    if (h > innerMaxH) {
+      h = innerMaxH;
+      w = h * ratio;
+    }
+    card.style.width = `${Math.floor(w + padX)}px`;
+    card.style.height = `${Math.floor(h + padY)}px`;
+  }
+
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(() => fitStage()).observe(document.getElementById('stageSlot'));
+  }
+
+  window.addEventListener('resize', () => {
+    resizeFx();
+    fitStage();
+    resizeGameCanvas();
+  });
+
+  resizeFx();
+  fitStage();
+  resizeGameCanvas();
+  requestAnimationFrame(tickFx);
+  saveProgress();
+  loadLevel(0);
+  requestAnimationFrame(mainLoop);
+})();
+</script>
+</body>
+</html>
