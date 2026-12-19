@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>石之回响 · Monument Valley Demo</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{
+    width:100%;height:100%;overflow:hidden;background:#07060f;
+    -webkit-tap-highlight-color:transparent;
+  }
+  body{
+    font-family:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC","SimSun",Georgia,serif;
+    color:#f3eaf7;
+    -webkit-font-smoothing:antialiased;
+    -webkit-user-select:none;user-select:none;
+    touch-action:none;
+  }
+  #game{position:fixed;inset:0;display:block;}
+
+  /* ── 遮罩界面 ── */
+  .screen{
+    position:fixed;inset:0;z-index:20;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;gap:16px;
+    padding:24px;
+    background:radial-gradient(ellipse at 50% 46%, rgba(9,7,24,.42) 0%, rgba(6,5,18,.84) 58%, rgba(4,3,11,.96) 100%);
+    transition:opacity .75s ease, visibility .75s;
+  }
+  .screen.hidden{opacity:0;visibility:hidden;pointer-events:none;}
+
+  .kicker{
+    font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;
+    font-size:10px;letter-spacing:.6em;text-indent:.6em;
+    color:rgba(255,224,190,.55);
+    text-transform:uppercase;
+  }
+  .title{
+    font-size:clamp(42px,10vw,92px);
+    font-weight:400;
+    letter-spacing:.16em;text-indent:.16em;
+    line-height:1.1;
+    color:#fdf3ea;
+    text-shadow:0 0 40px rgba(255,190,150,.35), 0 0 100px rgba(170,130,255,.28);
+  }
+  .title.small{font-size:clamp(26px,5.4vw,50px);}
+  .subtitle{
+    font-size:12.5px;letter-spacing:.24em;text-indent:.24em;
+    color:rgba(240,225,242,.56);
+    line-height:2.1;
+  }
+  .subtitle .dot{margin:0 .55em;opacity:.45;}
+
+  .btn{
+    pointer-events:auto;
+    margin-top:12px;
+    padding:13px 38px;
+    font-family:inherit;
+    font-size:13px;
+    letter-spacing:.32em;text-indent:.32em;
+    color:#fdf0e2;
+    background:rgba(255,225,190,.04);
+    border:1px solid rgba(255,220,185,.34);
+    border-radius:999px;
+    cursor:pointer;
+    transition:all .4s cubic-bezier(.22,1,.36,1);
+  }
+  .btn:hover{
+    background:rgba(255,225,190,.13);
+    border-color:rgba(255,225,190,.85);
+    box-shadow:0 0 32px rgba(255,200,150,.25);
+    transform:translateY(-2px);
+  }
+  .btn:active{transform:translateY(0) scale(.985);}
+
+  /* ── HUD ── */
+  #hud{
+    position:fixed;top:0;left:0;right:0;z-index:10;
+    padding:26px 30px;
+    display:flex;align-items:flex-start;justify-content:space-between;
+    pointer-events:none;
+    transition:opacity .6s;
+  }
+  #hud.dim{opacity:0;}
+  #levelLabel{
+    font-size:13px;letter-spacing:.42em;text-indent:.42em;
+    color:rgba(255,235,215,.72);
+    text-shadow:0 2px 16px rgba(0,0,0,.6);
+  }
+  #levelLabel small{
+    display:block;margin-top:9px;
+    font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;
+    font-size:8.5px;letter-spacing:.44em;
+    color:rgba(255,225,200,.34);
+  }
+  #muteBtn{
+    pointer-events:auto;
+    width:38px;height:38px;border-radius:50%;
+    background:rgba(255,255,255,.05);
+    border:1px solid rgba(255,255,255,.13);
+    color:rgba(255,240,225,.7);
+    font-size:14px;line-height:1;cursor:pointer;
+    transition:.3s;
+  }
+  #muteBtn:hover{background:rgba(255,255,255,.12);}
+
+  #hint{
+    position:fixed;left:50%;bottom:32px;z-index:10;
+    transform:translateX(-50%);
+    font-size:11.5px;letter-spacing:.26em;text-indent:.26em;
+    color:rgba(255,240,225,.42);
+    white-space:nowrap;
+    pointer-events:none;
+    opacity:0;
+    transition:opacity 1.1s ease;
+    text-shadow:0 2px 12px rgba(0,0,0,.5);
+  }
+  #hint.on{opacity:1;}
+
+  #fade{
+    position:fixed;inset:0;z-index:30;
+    background:#07060f;
+    opacity:0;pointer-events:none;
+    transition:opacity .58s ease;
+  }
+  #fade.on{opacity:1;}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud">
+  <div id="levelLabel">一 · 幽谷回响<small>CHAPTER I</small></div>
+  <button id="muteBtn">♪</button>
+</div>
+
+<div id="hint">拖动石造建筑使之旋转 &#183; 点击石阶行走</div>
+
+<div class="screen" id="titleScreen">
+  <div class="kicker">Monument Valley Demo</div>
+  <h1 class="title">石之回响</h1>
+  <p class="subtitle">旋转建筑<span class="dot">&#183;</span>重铸路径<span class="dot">&#183;</span>抵达彼岸</p>
+  <button class="btn" id="startBtn">开始旅程</button>
+</div>
+
+<div class="screen hidden" id="completeScreen">
+  <div class="kicker" id="cKicker">Chapter Complete</div>
+  <h2 class="title small" id="cTitle"></h2>
+  <p class="subtitle" id="cSub"></p>
+  <button class="btn" id="nextBtn">继续前行</button>
+</div>
+
+<div id="fade"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ══════════════════════════════════════════════
+   基础绘制环境
+   ══════════════════════════════════════════════ */
+const cv  = document.getElementById('game');
+const ctx = cv.getContext('2d');
+
+let W = 0, H = 0, dpr = 1;
+let time = 0;
+
+/* 世界参数：等距投影 */
+const PX = 48;    // 菱形半宽
+const PY = 24;    // 菱形半高
+const LH = 62;    // 每层高度
+const DEPTH = 26; // 石板厚度
+const TAU = Math.PI * 2;
+
+/* 格坐标 → 屏幕投影 */
+function project(x, y, z){
+  return { x: (x - y) * PX, y: (x + y) * PY - z * LH };
+}
+
+const clamp = (v,a,b) => v < a ? a : (v > b ? b : v);
+const lerp  = (a,b,t) => a + (b - a) * t;
+const easeInOut = t => t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+
+/* ══════════════════════════════════════════════
+   主题配色
+   ══════════════════════════════════════════════ */
+const THEMES = {
+  dusk: {
+    bg: ['#140e28','#2c1a4a','#5c2a5c','#b8576e'],
+    glow: 'rgba(255,150,150,.18)',
+    topA:'#fdf1f5', topB:'#e6d0e4',
+    left:'#9c6f9e', right:'#6f4478',
+    edge:'rgba(255,255,255,.45)',
+    decor:{ topA:'#5b4570', topB:'#43304f', left:'#372748', right:'#281d38', edge:'rgba(255,255,255,.15)' }
+  },
+  moon: {
+    bg: ['#08101f','#0f2138','#1f3c5c','#3f6f8a'],
+    glow: 'rgba(140,200,255,.16)',
+    topA:'#eaf4ff', topB:'#c3dbef',
+    left:'#5d80a8', right:'#3f5c82',
+    edge:'rgba(255,255,255,.42)',
+    decor:{ topA:'#2e4a66', topB:'#22374d', left:'#1b2f42', right:'#132230', edge:'rgba(255,255,255,.14)' }
+  },
+  ember: {
+    bg: ['#140a14','#31132a','#6b2740','#c07040'],
+    glow: 'rgba(255,170,90,.18)',
+    topA:'#fdf2e4', topB:'#ecd7b8',
+    left:'#8f6244', right:'#5e3a52',
+    edge:'rgba(255,255,255,.42)',
+    decor:{ topA:'#4a2b3c', topB:'#371f2e', left:'#2b1624', right:'#1e0f1a', edge:'rgba(255,255,255,.13)' }
+  }
+};
+
+/* ══════════════════════════════════════════════
+   关卡数据
+   path:  固定可行走石板 [x,y,z]
+   goal:  终点石板
+   groups: 旋转组 { px,py,z,rot, tiles:[[ox,oy],...] }  (ox,oy 为绕 pivot 的初始偏移)
+   decor: 装饰柱 [x, y, zTop, heightLevels]
+   ══════════════════════════════════════════════ */
+const LEVELS = [
+  {
+    name:'一 · 幽谷回响', en:'CHAPTER I · THE HOLLOW', theme:'dusk',
+    start:[0,0,0], goal:[3,-1,0],
+    path: [[0,0,0],[1,0,0],[2,0,0]],
+    groups:[ { px:3, py:1, z:0, rot:0, tiles:[[0,0],[-1,0]] } ],
+    decor: [
+      [-1,4,2,2], [-2,5,2,2], [6,-1,2,2], [4,-2,1,1]
+    ]
+  },
+  {
+    name:'二 · 幽谷回声', en:'CHAPTER II · THE ECHO', theme:'moon',
+    start:[0,0,0], goal:[5,1,0],
+    path: [[0,0,0],[1,0,0],[2,0,0]],
+    groups:[ { px:3, py:1, z:0, rot:0, tiles:[[0,0],[0,1]] } ],
+    decor: [
+      [-1,4,2,2], [-2,5,3,3], [1,5,1,1],
+      [5,-1,1,1], [4,1,2,2], [6,2,1,1]
+    ]
+  },
+  {
+    name:'三 · 星穹之塔', en:'CHAPTER III · THE SPIRE', theme:'ember',
+    start:[0,0,0], goal:[6,1,0],
+    path: [[0,0,0],[1,0,0],[2,0,0]],
+    groups:[
+      { px:3, py:1, z:0, rot:0, tiles:[[0,0],[1,0]] },
+      { px:5, py:2, z:0, rot:1, tiles:[[0,0],[1,0]] }
+    ],
+    decor: [
+      [-2,4,2,2], [-1,6,3,3], [1,6,2,2],
+      [7,-1,3,3], [8,1,2,2], [4,-2,1,1]
+    ]
+  }
+];
+
+/* ══════════════════════════════════════════════
+   状态
+   ══════════════════════════════════════════════ */
+let level = null;
+let levelIndex = 0;
+let state = 'title';            // title | play | complete
+let view = { scale:1, ox:0, oy:0 };
+
+const player = {
+  tile: null,
+  fromTile: null,
+  toTile: null,
+  moving: false,
+  arrived: false,
+  t: 0,
+  dur: 0.22,
+  queue: []
+};
+
+const pointer = {
+  down:false, moved:false,
+  x:0, y:0, startX:0, startY:0,
+  drag:null, hover:null, hoverReachable:false
+};
+
+const particles = [];
+let rotateHappened = false;
+
+/* 星点（背景） */
+const stars = [];
+for (let i = 0; i < 160; i++){
+  stars.push({
+    x: Math.random(),
+    y: Math.random() * 0.86,
+    r: Math.random() * 1.25 + 0.25,
+    a: Math.random() * 0.65 + 0.18,
+    sp: 0.4 + Math.random() * 1.7,
+    ph: Math.random() * TAU
+  });
+}
+
+/* ══════════════════════════════════════════════
+   DOM
+   ══════════════════════════════════════════════ */
+const el = {
+  titleScreen: document.getElementById('titleScreen'),
+  completeScreen: document.getElementById('completeScreen'),
+  startBtn: document.getElementById('startBtn'),
+  nextBtn: document.getElementById('nextBtn'),
+  cTitle: document.getElementById('cTitle'),
+  cSub: document.getElementById('cSub'),
+  cKicker: document.getElementById('cKicker'),
+  levelLabel: document.getElementById('levelLabel'),
+  hint: document.getElementById('hint'),
+  muteBtn: document.getElementById('muteBtn'),
+  fade: document.getElementById('fade'),
+  hud: document.getElementById('hud')
+};
+
+/* ══════════════════════════════════════════════
+   音频（Web Audio 合成，无外部资源）
+   ══════════════════════════════════════════════ */
+let ac = null;
+let muted = false;
+
+function ensureAudio(){
+  if (!ac){
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) ac = new AC();
+  }
+  if (ac && ac.state === 'suspended') ac.resume();
+}
+
+function blip(freq, dur, type, vol, toFreq){
+  if (!ac || muted) return;
+  const t0 = ac.currentTime;
+  const o = ac.createOscillator();
+  const g = ac.createGain();
+  o.type = type || 'sine';
+  o.frequency.setValueAtTime(freq, t0);
+  if (toFreq) o.frequency.exponentialRampToValueAtTime(toFreq, t0 + dur * 0.92);
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(Math.max(vol, 0.0002), t0 + 0.014);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g);
+  g.connect(ac.destination);
+  o.start(t0);
+  o.stop(t0 + dur + 0.06);
+}
+
+function sfxStep(){
+  blip(600 + Math.random() * 120, 0.15, 'sine', 0.032);
+  blip(1200 + Math.random() * 160, 0.07, 'triangle', 0.012);
+}
+
+function sfxRotate(){
+  blip(150, 0.42, 'sine', 0.05, 300);
+  blip(75, 0.46, 'triangle', 0.028, 150);
+}
+
+function sfxComplete(){
+  [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+    setTimeout(() => blip(f, 1.4, 'sine', 0.05), i * 120);
+  });
+  setTimeout(() => blip(261.63, 2.0, 'sine', 0.035), 60);
+}
+
+/* ══════════════════════════════════════════════
+   关卡装载
+   ══════════════════════════════════════════════ */
+function loadLevel(i){
+  const def = LEVELS[i];
+  levelIndex = i;
+
+  const tiles = [];
+  const groups = [];
+
+  /* 旋转组 */
+  for (const gd of def.groups){
+    const base = (gd.rot || 0) * Math.PI / 2;
+    const g = {
+      px: gd.px, py: gd.py, z: gd.z || 0,
+      angle: base, target: base,
+      tiles: []
+    };
+    for (const off of gd.tiles){
+      const t = { kind:'path', z: gd.z || 0, ox: off[0], oy: off[1], group: g };
+      g.tiles.push(t);
+      tiles.push(t);
+    }
+    groups.push(g);
+  }
+
+  /* 固定石板 */
+  for (const p of def.path){
+    tiles.push({ x:p[0], y:p[1], z:p[2] || 0, kind:'path' });
+  }
+
+  /* 终点 */
+  tiles.push({ x: def.goal[0], y: def.goal[1], z: def.goal[2] || 0, kind:'goal' });
+
+  /* 装饰柱 */
+  if (def.decor){
+    for (const d of def.decor){
+      tiles.push({ x:d[0], y:d[1], z:d[2], kind:'decor', h:d[3] });
+    }
+  }
+
+  level = { def, tiles, groups, theme: THEMES[def.theme] };
+
+  /* 玩家复位 */
+  const st = def.start;
+  player.tile = tiles.find(t =>
+    !t.group && t.kind === 'path' &&
+    t.x === st[0] && t.y === st[1] && t.z === st[2]
+  ) || null;
+  player.fromTile = null;
+  player.toTile = null;
+  player.moving = false;
+  player.arrived = false;
+  player.t = 0;
+  player.queue = [];
+  pointer.hover = null;
+  pointer.hoverReachable = false;
+
+  particles.length = 0;
+
+  computeView();
+  el.levelLabel.innerHTML = def.name + '<small>' + def.en + '</small>';
+}
+
+/* ══════════════════════════════════════════════
+   视图自适应
+   ══════════════════════════════════════════════ */
+function computeView(){
+  if (!level) return;
+
+  let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+
+  const acc = (x, y, z, dep) => {
+    const s = project(x, y, z);
+    if (s.x - PX < minX) minX = s.x - PX;
+    if (s.x + PX > maxX) maxX = s.x + PX;
+    if (s.y - PY < minY) minY = s.y - PY;
+    if (s.y + PY + dep > maxY) maxY = s.y + PY + dep;
+  };
+
+  for (const t of level.tiles){
+    /* 装饰柱不参与居中，避免视野被拉偏 */
+    if (t.kind === 'decor') continue;
+
+    if (t.group){
+      /* 枚举 4 个旋转角度，保证视野不抖 */
+      for (let r = 0; r < 4; r++){
+        const a = r * Math.PI / 2;
+        const c = Math.cos(a), s = Math.sin(a);
+        acc(
+          t.group.px + t.ox * c - t.oy * s,
+          t.group.py + t.ox * s + t.oy * c,
+          t.z, DEPTH
+        );
+      }
+    } else {
+      acc(t.x, t.y, t.z, DEPTH);
+    }
+  }
+
+  const bw = Math.max(1, maxX - minX);
+  const bh = Math.max(1, maxY - minY);
+
+  const padX = W < 560 ? 16 : 44;
+  const padTop = H < 560 ? 64 : 96;
+  const padBottom = H < 560 ? 54 : 78;
+
+  let sc = Math.min(
+    (W - padX * 2) / bw,
+    (H - padTop - padBottom) / bh,
+    1.55
+  );
+  if (!isFinite(sc) || sc <= 0) sc = 1;
+  sc = Math.max(sc, 0.32);
+
+  const cx = (minX + maxX) / 2;
+  const cy = (minY + maxY) / 2;
+
+  view.scale = sc;
+  view.ox = W / 2 - cx * sc;
+  view.oy = (H + padTop - padBottom) / 2 - cy * sc;
+}
+
+function resize(){
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth;
+  H = window.innerHeight;
+  cv.width  = Math.floor(W * dpr);
+  cv.height = Math.floor(H * dpr);
+  cv.style.width  = W + 'px';
+  cv.style.height = H + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (level) computeView();
+}
+
+/* ══════════════════════════════════════════════
+   几何查询
+   ══════════════════════════════════════════════ */
+function tileWorld(t){
+  if (t.group){
+    const g = t.group;
+    const c = Math.cos(g.angle), s = Math.sin(g.angle);
+    return {
+      x: g.px + t.ox * c - t.oy * s,
+      y: g.py + t.ox * s + t.oy * c,
+      z: t.z
+    };
+  }
+  return { x: t.x, y: t.y, z: t.z };
+}
+
+function groupsSettled(){
+  if (!level) return false;
+  if (pointer.down && pointer.drag) return false;
+  for (const g of level.groups){
+    if (Math.abs(g.target - g.angle) > 0.003) return false;
+  }
+  return true;
+}
+
+function tileCoords(t){
+  const w = tileWorld(t);
+  return { x: Math.round(w.x), y: Math.round(w.y), z: Math.round(w.z) };
+}
+
+function areAdjacent(a, b){
+  if (a === b) return false;
+  const A = tileCoords(a), B = tileCoords(b);
+  if (A.z !== B.z) return false;
+  const dx = B.x - A.x, dy = B.y - A.y;
+  return (Math.abs(dx) === 1 && dy === 0) || (dx === 0 && Math.abs(dy) === 1);
+}
+
+/* 可行走石板（path + goal） */
+function walkables(){
+  const out = [];
+  for (const t of level.tiles){
+    if (t.kind === 'path' || t.kind === 'goal') out.push(t);
+  }
+  return out;
+}
+
+/* BFS 求路径 */
+function findPath(from, to){
+  if (!from || !to) return null;
+  const list = walkables();
+  const n = list.length;
+  const start = list.indexOf(from);
+  const goal  = list.indexOf(to);
+  if (start < 0 || goal < 0) return null;
+  if (start === goal) return [from];
+
+  const prev = new Array(n).fill(-1);
+  const seen = new Uint8Array(n);
+  const q = [start];
+  seen[start] = 1;
+
+  let head = 0;
+  while (head < q.length){
+    const cur = q[head++];
+    if (cur === goal) break;
+    const a = list[cur];
+    for (let i = 0; i < n; i++){
+      if (seen[i]) continue;
+      if (areAdjacent(a, list[i])){
+        seen[i] = 1;
+        prev[i] = cur;
+        if (i === goal){
+          head = q.length + 1;
+          break;
+        }
+        q.push(i);
+      }
+    }
+  }
+
+  if (!seen[goal]) return null;
+
+  const path = [];
+  for (let i = goal; i !== -1; i = prev[i]) path.unshift(list[i]);
+  return path;
+}
+
+/* ══════════════════════════════════════════════
+   拾取（屏幕 → 石板）
+   ══════════════════════════════════════════════ */
+function pick(mx, my){
+  if (!level) return null;
+  const wx = (mx - view.ox) / view.scale;
+  const wy = (my - view.oy) / view.scale;
+
+  let best = null, bestY = -1e9;
+
+  for (const t of level.tiles){
+    if (t.kind === 'decor') continue;
+    const w = tileWorld(t);
+    const s = project(w.x, w.y, w.z);
+    const dx = wx - s.x;
+    const dy = wy - s.y;
+
+    /* 顶面菱形内的判定（含轻微容差） */
+    let hit = Math.abs(dx) / PX + Math.abs(dy) / PY <= 1.02;
+
+    /* 侧面（向下延伸的厚度）也能点中 */
+    if (!hit && dy > 0 && dy <= PY + DEPTH){
+      const tdep = clamp((dy - PY) / DEPTH, 0, 1);
+      const halfW = PX * (1 - tdep * 0.65);
+      if (Math.abs(dx) <= halfW) hit = true;
+    }
+
+    if (hit && s.y > bestY){
+      bestY = s.y;
+      best = t;
+    }
+  }
+
+  return best;
+}
+
+/* ══════════════════════════════════════════════
+   玩家移动
+   ══════════════════════════════════════════════ */
+function playerWorld(){
+  if (player.moving && player.fromTile && player.toTile){
+    const a = tileWorld(player.fromTile);
+    const b = tileWorld(player.toTile);
+    const t = easeInOut(clamp(player.t, 0, 1));
+    return { x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), z: lerp(a.z, b.z, t) };
+  }
+  if (player.tile) return tileWorld(player.tile);
+  return { x: 0, y: 0, z: 0 };
+}
+
+function requestMove(target){
+  if (state !== 'play') return;
+  if (!player.tile || player.moving || player.arrived) return;
+  if (!target || target.kind === 'decor') return;
+  if (target === player.tile) return;
+  if (!groupsSettled()) return;
+
+  const path = findPath(player.tile, target);
+  if (!path || path.length < 2) return;
+
+  player.queue = path.slice(1);
+  nextStep();
+}
+
+function nextStep(){
+  if (!player.queue.length){
+    player.moving = false;
+    return;
+  }
+  player.fromTile = player.tile;
+  player.toTile = player.queue.shift();
+  player.t = 0;
+  player.moving = true;
+  player.dur = 0.2;
+}
+
+function updatePlayer(dt){
+  if (!player.moving) return;
+  player.t += dt / player.dur;
+  if (player.t < 1) return;
+
+  player.t = 1;
+  player.tile = player.toTile;
+  player.moving = false;
+
+  spawnStepParticles(player.tile);
+
+  if (player.tile && player.tile.kind === 'goal'){
+    player.queue.length = 0;
+    player.arrived = true;
+    setTimeout(onComplete, 460);
+  } else if (player.queue.length){
+    nextStep();
+  }
+}
+
+/* ══════════════════════════════════════════════
+   完成逻辑
+   ══════════════════════════════════════════════ */
+function onComplete(){
+  if (state !== 'play') return;
+  state = 'complete';
+  sfxComplete();
+  el.hint.classList.remove('on');
+
+  const def = LEVELS[levelIndex];
+  const last = levelIndex + 1 >= LEVELS.length;
+
+  setTimeout(() => {
+    el.cKicker.textContent = last ? 'Journey Complete' : 'Chapter Complete';
+    el.cTitle.textContent = def.name;
+    el.cSub.textContent = last
+      ? '你走完了这条回声之路。'
+      : '回声消散，前路渐明。';
+    el.nextBtn.textContent = last ? '重头再来' : '继续前行';
+    el.completeScreen.classList.remove('hidden');
+    el.hud.classList.add('dim');
+  }, 640);
+}
+
+function goToLevel(i){
+  el.fade.classList.add('on');
+  state = 'transition';
+  setTimeout(() => {
+    loadLevel(i);
+    state = 'play';
+    /* 触发一次重排，确保过渡 */
+    requestAnimationFrame(() => {
+      el.fade.classList.remove('on');
+    });
+  }, 620);
+}
+
+/* ══════════════════════════════════════════════
+   粒子
+   ══════════════════════════════════════════════ */
+function spawnStepParticles(tile){
+  if (!tile) return;
+  const w = tileWorld(tile);
+  const s = project(w.x, w.y, w.z);
+
+  const count = 5;
+  for (let i = 0; i < count; i++){
+    particles.push({
+      x: s.x + (Math.random() - 0.5) * 28,
+      y: s.y - 3 + (Math.random() - 0.5) * 10,
+      vx: (Math.random() - 0.5) * 14,
+      vy: -16 - Math.random() * 26,
+      life: 1,
+      decay: 1.25 + Math.random() * 0.9,
+      r: 1 + Math.random() * 2.2
+    });
+  }
+}
+
+function updateParticles(dt){
+  for (let i = particles.length - 1; i >= 0; i--){
+    const p = particles[i];
+    p.life -= dt * p.decay;
+    if (p.life <= 0){
+      particles.splice(i, 1);
+      continue;
+    }
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.vy += 16 * dt;
+    p.vx *= (1 - 1.5 * dt);
+  }
+}
+
+function drawParticles(){
+  if (!particles.length) return;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for (const p of particles){
+    const a = clamp(p.life, 0, 1);
+    ctx.globalAlpha = a * 0.85;
+    ctx.fillStyle = '#ffe9c8';
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r * (0.35 + a * 0.65), 0, TAU);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+/* ══════════════════════════════════════════════
+   背景
+   ══════════════════════════════════════════════ */
+function drawBackground(){
+  const th = level ? level.theme : THEMES.dusk;
+
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0,    th.bg[0]);
+  g.addColorStop(0.36, th.bg[1]);
+  g.addColorStop(0.68, th.bg[2]);
+  g.addColorStop(1,    th.bg[3]);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+
+  /* 星点 */
+  for (const s of stars){
+    const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(time * s.sp + s.ph));
+    ctx.globalAlpha = tw * s.a;
+    ctx.fillStyle = '#fff6ff';
+    ctx.beginPath();
+    ctx.arc(s.x * W, s.y * H, s.r, 0, TAU);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  /* 中央辉光 */
+  const rg = ctx.createRadialGradient(
+    W * 0.5, H * 0.6, 0,
+    W * 0.5, H * 0.6, Math.max(W, H) * 0.72
+  );
+  rg.addColorStop(0, th.glow);
+  rg.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = rg;
+  ctx.fillRect(0, 0, W, H);
+
+  /* 底部雾 */
+  const fg = ctx.createLinearGradient(0, H * 0.7, 0, H);
+  fg.addColorStop(0, 'rgba(0,0,0,0)');
+  fg.addColorStop(1, 'rgba(5,3,12,.55)');
+  ctx.fillStyle = fg;
+  ctx.fillRect(0, H * 0.7, W, H * 0.3);
+}
+
+/* ══════════════════════════════════════════════
+   石板绘制
+   ══════════════════════════════════════════════ */
+function drawTile(t){
+  const th = level.theme;
+  const w  = tileWorld(t);
+  const s  = project(w.x, w.y, w.z);
+  const sx = s.x, sy = s.y;
+
+  let topA = th.topA, topB = th.topB;
+  let leftC = th.left, rightC = th.right;
+  let edge = th.edge;
+  let dep = DEPTH;
+
+  if (t.kind === 'decor'){
+    topA = th.decor.topA; topB = th.decor.topB;
+    leftC = th.decor.left; rightC = th.decor.right;
+    edge = th.decor.edge;
+    dep = (t.h || 1) * LH + DEPTH;
+  } else if (t.kind === 'goal'){
+    topA = '#fff6dd'; topB = '#f7c98a';
+    leftC = '#c98a52'; rightC = '#9d6136';
+    edge = 'rgba(255,240,210,.8)';
+  }
+
+  /* 左前侧面 */
+  ctx.beginPath();
+  ctx.moveTo(sx - PX, sy);
+  ctx.lineTo(sx, sy + PY);
+  ctx.lineTo(sx, sy + PY + dep);
+  ctx.lineTo(sx - PX, sy + dep);
+  ctx.closePath();
+  ctx.fillStyle = leftC;
+  ctx.fill();
+
+  /* 右前侧面 */
+  ctx.beginPath();
+  ctx.moveTo(sx, sy + PY);
+  ctx.lineTo(sx + PX, sy);
+  ctx.lineTo(sx + PX, sy + dep);
+  ctx.lineTo(sx, sy + PY + dep);
+  ctx.closePath();
+  ctx.fillStyle = rightC;
+  ctx.fill();
+
+  /* 顶面 */
+  ctx.beginPath();
+  ctx.moveTo(sx, sy - PY);
+  ctx.lineTo(sx + PX, sy);
+  ctx.lineTo(sx, sy + PY);
+  ctx.lineTo(sx - PX, sy);
+  ctx.closePath();
+
+  const tg = ctx.createLinearGradient(sx - PX, sy - PY, sx + PX, sy + PY);
+  tg.addColorStop(0, topA);
+  tg.addColorStop(1, topB);
+  ctx.fillStyle = tg;
+  ctx.fill();
+
+  /* 顶面描边高光 */
+  ctx.strokeStyle = edge;
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  /* 内部小菱形 */
+  if (t.kind !== 'decor'){
+    ctx.strokeStyle = 'rgba(255,255,255,.19)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(sx, sy - PY * 0.52);
+    ctx.lineTo(sx + PX * 0.52, sy);
+    ctx.lineTo(sx, sy + PY * 0.52);
+    ctx.lineTo(sx - PX * 0.52, sy);
+    ctx.closePath();
+    ctx.stroke();
+  }
+
+  /* 侧面竖棱 */
+  ctx.strokeStyle = 'rgba(255,255,255,.13)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(sx - PX, sy);
+  ctx.lineTo(sx - PX, sy + dep);
+  ctx.moveTo(sx, sy + PY);
+  ctx.lineTo(sx, sy + PY + dep);
+  ctx.moveTo(sx + PX, sy);
+  ctx.lineTo(sx + PX, sy + dep);
+  ctx.stroke();
+
+  /* 组内石板在拖动时微亮 */
+  if (t.group && pointer.down && pointer.drag && pointer.drag.g === t.group){
+    ctx.beginPath();
+    ctx.moveTo(sx, sy - PY);
+    ctx.lineTo(sx + PX, sy);
+    ctx.lineTo(sx, sy + PY);
+    ctx.lineTo(sx - PX, sy);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(255,255,255,.16)';
+    ctx.fill();
+  }
+}
+
+/* ══════════════════════════════════════════════
+   终点光效
+   ══════════════════════════════════════════════ */
+function drawGoalLight(t){
+  const w  = tileWorld(t);
+  const s  = project(w.x, w.y, w.z);
+  const sx = s.x, sy = s.y;
+  const pulse = 0.55 + 0.45 * Math.sin(time * 2.1);
+
+  const rg = ctx.createRadialGradient(sx, sy - 22, 0, sx, sy - 22, 100);
+  rg.addColorStop(0,    'rgba(255,222,152,' + (0.42 + 0.16 * pulse).toFixed(3) + ')');
+  rg.addColorStop(0.42, 'rgba(255,182,112,' + (0.14 + 0.08 * pulse).toFixed(3) + ')');
+  rg.addColorStop(1,    'rgba(255,160,90,0)');
+  ctx.fillStyle = rg;
+  ctx.beginPath();
+  ctx.arc(sx, sy - 22, 100, 0, TAU);
+  ctx.fill();
+
+  /* 旋转星芒 */
+  ctx.save();
+  ctx.translate(sx, sy - 30);
+  ctx.rotate(time * 0.65);
+  ctx.globalCompositeOperation = 'lighter';
+
+  for (let i = 0; i < 4; i++){
+    ctx.rotate(Math.PI / 2);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(4.5, -16, 0, -30 - pulse * 7);
+    ctx.quadraticCurveTo(-4.5, -16, 0, 0);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(255,240,204,' + (0.3 + 0.24 * pulse).toFixed(3) + ')';
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+/* ══════════════════════════════════════════════
+   悬停提示
+   ══════════════════════════════════════════════ */
+function drawHover(t){
+  const w = tileWorld(t);
+  const s = project(w.x, w.y, w.z);
+  const sx = s.x, sy = s.y;
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(sx, sy - PY);
+  ctx.lineTo(sx + PX, sy);
+  ctx.lineTo(sx, sy + PY);
+  ctx.lineTo(sx - PX, sy);
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(255,255,255,.16)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.55)';
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+  ctx.restore();
+}
+
+/* 组的旋转标记 */
+function drawGroupMarker(g){
+  const s  = project(g.px, g.py, g.z);
+  const sx = s.x, sy = s.y;
+
+  const active = (pointer.drag && pointer.drag.g === g) ||
+                 (pointer.hover && pointer.hover.group === g);
+  const alpha = active ? 0.82 : 0.3 + 0.08 * Math.sin(time * 2.4);
+
+  ctx.save();
+  ctx.translate(sx, sy - 2);
+
+  /* 底盘 */
+  ctx.beginPath();
+  ctx.arc(0, 0, 14, 0, TAU);
+  ctx.fillStyle = active ? 'rgba(28,18,46,.52)' : 'rgba(28,18,46,.28)';
+  ctx.fill();
+
+  /* 弧形箭头 */
+  ctx.strokeStyle = 'rgba(255,246,225,' + alpha.toFixed(3) + ')';
+  ctx.lineWidth = 1.4;
+  ctx.lineCap = 'round';
+
+  ctx.beginPath();
+  ctx.arc(0, 0, 8.5, -Math.PI * 0.78, Math.PI * 0.52);
+  ctx.stroke();
+
+  /* 箭头头部 */
+  const ang = Math.PI * 0.52;
+  const ax = Math.cos(ang) * 8.5;
+  const ay = Math.sin(ang) * 8.5;
+  ctx.beginPath();
+  ctx.moveTo(ax - 3.6, ay - 2.4);
+  ctx.lineTo(ax, ay);
+  ctx.lineTo(ax - 1.2, ay - 4.6);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+/* ══════════════════════════════════════════════
+   玩家绘制
+   ══════════════════════════════════════════════ */
+function drawPlayer(){
+  if (!player.tile) return;
+
+  const p = playerWorld();
+  const s = project(p.x, p.y, p.z);
+  const sx = s.x, sy = s.y;
+
+  const bob = player.moving
+    ? Math.sin(clamp(player.t, 0, 1) * Math.PI) * 5.5
+    : Math.sin(time * 1.7) * 1.5;
+
+  /* 脚下光晕 */
+  const gl = ctx.createRadialGradient(sx, sy - 4, 0, sx, sy - 4, 64);
+  gl.addColorStop(0, 'rgba(255,244,255,.22)');
+  gl.addColorStop(1, 'rgba(255,244,255,0)');
+  ctx.fillStyle = gl;
+  ctx.beginPath();
+  ctx.arc(sx, sy - 4, 64, 0, TAU);
+  ctx.fill();
+
+  /* 影子 */
+  ctx.save();
+  ctx.globalAlpha = 0.24 * (1 - bob / 14);
+  ctx.fillStyle = '#0a0614';
+  ctx.beginPath();
+  ctx.ellipse(sx, sy + 2, 14 - bob * 0.4, 5.6 - bob * 0.2, 0, 0, TAU);
+  ctx.fill();
+  ctx.restore();
+
+  const fy = sy - bob;
+
+  /* 斗篷（锥形） */
+  ctx.beginPath();
+  ctx.moveTo(sx - 10, fy);
+  ctx.quadraticCurveTo(sx - 7.5, fy - 14, sx - 2.6, fy - 30);
+  ctx.lineTo(sx + 2.6, fy - 30);
+  ctx.quadraticCurveTo(sx + 7.5, fy - 14, sx + 10, fy);
+  ctx.quadraticCurveTo(sx, fy + 4.2, sx - 10, fy);
+  ctx.closePath();
+
+  const cg = ctx.createLinearGradient(sx - 10, fy - 30, sx + 10, fy);
+  cg.addColorStop(0, '#ffffff');
+  cg.addColorStop(1, '#d3bde6');
+  ctx.fillStyle = cg;
+  ctx.fill();
+
+  /* 斗篷底部阴影 */
+  ctx.save();
+  ctx.clip();
+  const sg = ctx.createLinearGradient(0, fy - 8, 0, fy + 4);
+  sg.addColorStop(0, 'rgba(120,90,160,0)');
+  sg.addColorStop(1, 'rgba(120,90,160,.35)');
+  ctx.fillStyle = sg;
+  ctx.fillRect(sx - 12, fy - 10, 24, 16);
+  ctx.restore();
+
+  /* 头部 */
+  ctx.beginPath();
+  ctx.arc(sx, fy - 37, 6.6, 0, TAU);
+  ctx.fillStyle = '#fdf8ff';
+  ctx.fill();
+
+  /* 斗篷领口（衔接头与身） */
+  ctx.beginPath();
+  ctx.moveTo(sx - 5.6, fy - 32);
+  ctx.lineTo(sx + 5.6, fy - 32);
+  ctx.lineTo(sx + 3, fy - 28);
+  ctx.lineTo(sx - 3, fy - 28);
+  ctx.closePath();
+  ctx.fillStyle = '#f4eafd';
+  ctx.fill();
+
+  /* 尖帽 */
+  ctx.beginPath();
+  ctx.moveTo(sx, fy - 56);
+  ctx.lineTo(sx - 7.4, fy - 40.5);
+  ctx.lineTo(sx + 7.4, fy - 40.5);
+  ctx.closePath();
+  ctx.fillStyle = '#fff8fd';
+  ctx.fill();
+
+  /* 帽檐投影 */
+  ctx.beginPath();
+  ctx.moveTo(sx - 7.4, fy - 40.5);
+  ctx.lineTo(sx + 7.4, fy - 40.5);
+  ctx.lineTo(sx + 5.4, fy - 37.2);
+  ctx.lineTo(sx - 5.4, fy - 37.2);
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(190,160,220,.5)';
+  ctx.fill();
+}
+
+/* ══════════════════════════════════════════════
+   渲染
+   ══════════════════════════════════════════════ */
+function render(){
+  drawBackground();
+
+  if (!level) return;
+
+  ctx.save();
+  ctx.translate(view.ox, view.oy);
+  ctx.scale(view.scale, view.scale);
+
+  /* 深度排序：屏幕 y 小的先画（更远） */
+  const list = level.tiles.slice().sort((a, b) => {
+    const A = tileWorld(a), B = tileWorld(b);
+    const pa = project(A.x, A.y, A.z);
+    const pb = project(B.x, B.y, B.z);
+    return pa.y - pb.y;
+  });
+
+  for (const t of list) drawTile(t);
+
+  /* 终点光效（在石板之上） */
+  for (const t of level.tiles){
+    if (t.kind === 'goal') drawGoalLight(t);
+  }
+
+  /* 悬停 */
+  if (state === 'play' && pointer.hover && pointer.hoverReachable &&
+      pointer.hover !== player.tile && pointer.hover.kind !== 'decor'){
+    drawHover(pointer.hover);
+  }
+
+  /* 旋转标记 */
+  for (const g of level.groups){
+    /* 玩家不在该 pivot 上时才显示 */
+    const onPivot = player.tile && player.tile.group === g &&
+                    Math.abs(player.tile.ox) < 0.5 && Math.abs(player.tile.oy) < 0.5;
+    if (!onPivot) drawGroupMarker(g);
+  }
+
+  drawParticles();
+  drawPlayer();
+
+  ctx.restore();
+}
+
+/* ══════════════════════════════════════════════
+   主循环
+   ══════════════════════════════════════════════ */
+let lastTs = 0;
+
+function update(dt){
+  time += dt;
+
+  if (level){
+    for (const g of level.groups){
+      /* 拖动中由指针直接驱动，不插值 */
+      if (pointer.down && pointer.drag && pointer.drag.g === g) continue;
+
+      const diff = g.target - g.angle;
+      if (Math.abs(diff) > 0.0008){
+        g.angle += diff * Math.min(1, dt * 13);
+      } else {
+        g.angle = g.target;
+      }
+    }
+  }
+
+  updatePlayer(dt);
+  updateParticles(dt);
+}
+
+function loop(ts){
+  requestAnimationFrame(loop);
+
+  if (!lastTs) lastTs = ts;
+  const dt = Math.min((ts - lastTs) / 1000, 0.05);
+  lastTs = ts;
+
+  update(dt);
+  render();
+}
+
+/* ══════════════════════════════════════════════
+   交互
+   ══════════════════════════════════════════════ */
+cv.addEventListener('pointerdown', (e) => {
+  if (state !== 'play') return;
+  ensureAudio();
+
+  pointer.down = true;
+  pointer.moved = false;
+  pointer.startX = pointer.x = e.clientX;
+  pointer.startY = pointer.y = e.clientY;
+
+  const hit = pick(e.clientX, e.clientY);
+  pointer.hover = hit;
+  pointer.hoverReachable = !!(hit && hit.kind !== 'decor' && findPath(player.tile, hit));
+
+  if (hit && hit.group){
+    pointer.drag = { g: hit.group, startAngle: hit.group.angle, startX: e.clientX };
+    cv.style.cursor = 'grabbing';
+  } else {
+    pointer.drag = null;
+    cv.style.cursor = 'pointer';
+  }
+
+  try { cv.setPointerCapture(e.pointerId); } catch (err){}
+});
+
+cv.addEventListener('pointermove', (e) => {
+  if (!pointer.down){
+    if (state === 'play'){
+      const hit = pick(e.clientX, e.clientY);
+      pointer.hover = hit;
+
+      if (hit && hit.kind !== 'decor'){
+        pointer.hoverReachable = !!findPath(player.tile, hit);
+        cv.style.cursor = hit.group ? 'grab' : (pointer.hoverReachable ? 'pointer' : 'default');
+      } else {
+        pointer.hoverReachable = false;
+        cv.style.cursor = 'default';
+      }
+    }
+    return;
+  }
+
+  const dx = e.clientX - pointer.startX;
+  const dy = e.clientY - pointer.startY;
+
+  if (!pointer.moved && Math.hypot(dx, dy) > 9){
+    pointer.moved = true;
+  }
+
+  if (pointer.moved && pointer.drag){
+    const g = pointer.drag.g;
+    const delta = (dx / 64) * (Math.PI / 2);
+    g.target = pointer.drag.startAngle + delta;
+    g.angle = g.target;
+  }
+});
+
+function endPointer(e){
+  if (!pointer.down) return;
+
+  pointer.down = false;
+  const drag = pointer.drag;
+  pointer.drag = null;
+  cv.style.cursor = 'default';
+
+  if (pointer.moved && drag){
+    /* 吸附到最近 90° */
+    const g = drag.g;
+    const k = Math.round(g.angle / (Math.PI / 2));
+    g.target = k * Math.PI / 2;
+    sfxRotate();
+
+    if (!rotateHappened){
+      rotateHappened = true;
+      el.hint.classList.remove('on');
+    }
+  } else if (!pointer.moved){
+    const hit = pick(e.clientX, e.clientY);
+    if (hit) requestMove(hit);
+  }
+}
+
+cv.addEventListener('pointerup', endPointer);
+cv.addEventListener('pointercancel', endPointer);
+
+/* ══════════════════════════════════════════════
+   UI 事件
+   ══════════════════════════════════════════════ */
+el.startBtn.addEventListener('click', () => {
+  ensureAudio();
+  el.titleScreen.classList.add('hidden');
+  state = 'play';
+  el.hint.classList.add('on');
+});
+
+el.nextBtn.addEventListener('click', () => {
+  el.completeScreen.classList.add('hidden');
+  el.hud.classList.remove('dim');
+
+  const next = levelIndex + 1;
+  if (next >= LEVELS.length){
+    goToLevel(0);
+  } else {
+    goToLevel(next);
+  }
+});
+
+el.muteBtn.addEventListener('click', () => {
+  muted = !muted;
+  el.muteBtn.textContent = muted ? '✕' : '♪';
+  el.muteBtn.style.opacity = muted ? '0.45' : '1';
+});
+
+window.addEventListener('resize', resize);
+window.addEventListener('orientationchange', () => setTimeout(resize, 120));
+
+/* ══════════════════════════════════════════════
+   启动
+   ══════════════════════════════════════════════ */
+resize();
+loadLevel(0);
+state = 'title';
+requestAnimationFrame(loop);
+
+})();
+</script>
+</body>
+</html>
