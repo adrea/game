@@ -430,7 +430,7 @@
   const STAR_PICK_R = 46;
   const ROPE_SEGMENTS = 10;
 
-  /* ==================== 1. 10 个物理关卡定义 ==================== */
+  /* ==================== 1. 16 个物理关卡定义 ==================== */
   const LEVELS = [
     {
       name: '1. 摘第一颗果子',
@@ -657,6 +657,156 @@
         { type: 'fan', index: 0, text: '泡泡升起来后，点吹风小云朵把果子吹到右边恐龙上方！' },
         { type: 'bubble', index: 0, text: '果子到恐龙正上方啦，点破泡泡吧！' }
       ]
+    },
+    {
+      name: '11. 反向弹跳菇',
+      tip: '这一次从右边跳到左边！划断绳子，看小蘑菇把果子弹给左边的小恐龙！',
+      fruit: { x: 680, y: 155, kind: 'orange' },
+      dino: { x: 265, y: 515 },
+      ropes: [
+        { ax: 680, ay: 55, len: 100 }
+      ],
+      stars: [
+        { x: 565, y: 245 },
+        { x: 465, y: 185 },
+        { x: 355, y: 275 }
+      ],
+      bubbles: [],
+      mushrooms: [
+        { x: 680, y: 425, rx: 50, angle: -16 }
+      ],
+      fans: [],
+      hintSteps: [{ type: 'rope', index: 0, text: '划断右边的绳子，果子就会向左弹进小恐龙嘴里！' }]
+    },
+    {
+      name: '12. 泡泡乘风飞',
+      tip: '划断绳子坐上泡泡升到顶上，再点左边小云朵吹到恐龙上方，点破泡泡！',
+      fruit: { x: 240, y: 285, kind: 'apple' },
+      dino: { x: 535, y: 515 },
+      ropes: [
+        { ax: 240, ay: 195, len: 90 }
+      ],
+      stars: [
+        { x: 240, y: 155 },
+        { x: 400, y: 108 },
+        { x: 530, y: 280 }
+      ],
+      bubbles: [
+        { x: 240, y: 375, r: 52 }
+      ],
+      mushrooms: [],
+      fans: [
+        { x: 105, y: 115, angle: 0, range: 650, power: 1950 }
+      ],
+      hintSteps: [
+        { type: 'rope', index: 0, text: '先划断绳子，让果子坐进下面的泡泡里！' },
+        { type: 'fan', index: 0, targetX: 485, text: '泡泡浮到顶上后，点吹风小云朵把泡泡吹到恐龙上方！' },
+        { type: 'bubble', index: 0, text: '泡泡飘到小恐龙正上方啦，点破泡泡吧！' }
+      ]
+    },
+    {
+      name: '13. 右风吹向左',
+      tip: '点右边的小云朵把果子向左吹起来，再划断绳子喂小恐龙！',
+      fruit: { x: 570, y: 275, kind: 'strawberry' },
+      dino: { x: 385, y: 515 },
+      ropes: [
+        { ax: 570, ay: 95, len: 180 }
+      ],
+      stars: [
+        { x: 480, y: 255 },
+        { x: 420, y: 235 },
+        { x: 390, y: 385 }
+      ],
+      bubbles: [],
+      mushrooms: [],
+      fans: [
+        { x: 735, y: 265, angle: 180, range: 460, power: 820 }
+      ],
+      hintSteps: [
+        { type: 'fan', index: 0, targetX: 460, text: '点一下右边的小云朵，把果子向左吹！' },
+        { type: 'rope', index: 0, text: '果子荡到左边星星附近时，划断绳子！' }
+      ]
+    },
+    {
+      name: '14. 泡泡接力赛',
+      tip: '两颗泡泡来接力！点破第一个泡泡跳上蘑菇，坐第二个泡泡升起后再点破！',
+      fruit: { x: 220, y: 245, kind: 'orange' },
+      dino: { x: 615, y: 515 },
+      ropes: [
+        { ax: 220, ay: 155, len: 90 }
+      ],
+      stars: [
+        { x: 220, y: 125 },
+        { x: 400, y: 115 },
+        { x: 615, y: 145 }
+      ],
+      bubbles: [
+        { x: 220, y: 325, r: 50 },
+        { x: 575, y: 255, r: 58 }
+      ],
+      mushrooms: [
+        { x: 220, y: 435, rx: 54, angle: 13 }
+      ],
+      fans: [],
+      hintSteps: [
+        { type: 'rope', index: 0, text: '先划断绳子，让果子钻进第一个泡泡！' },
+        { type: 'bubble', index: 0, text: '吃到左上角的星星后，点破第一个泡泡落到蘑菇上！' },
+        { type: 'bubble', index: 1, text: '等第二个泡泡带着果子吃到星星，点破泡泡喂小恐龙！' }
+      ]
+    },
+    {
+      name: '15. 三菇弹跳秀',
+      tip: '剪断两根绳子，看果子在三朵小蘑菇上像彩虹弹珠一样接力跳！',
+      fruit: { x: 130, y: 155, kind: 'apple' },
+      dino: { x: 780, y: 515 },
+      ropes: [
+        { ax: 130, ay: 45, len: 110 },
+        { ax: 130, ay: 90, len: 65 }
+      ],
+      stars: [
+        { x: 245, y: 155 },
+        { x: 475, y: 125 },
+        { x: 690, y: 185 }
+      ],
+      bubbles: [],
+      mushrooms: [
+        { x: 130, y: 420, rx: 54, angle: 9 },
+        { x: 365, y: 430, rx: 56, angle: 0 },
+        { x: 580, y: 430, rx: 56, angle: 3 }
+      ],
+      fans: [],
+      hintSteps: [
+        { type: 'rope', index: 0, text: '先剪掉上面那根绳子！' },
+        { type: 'rope', index: 1, text: '再剪掉下面那根绳子，看三朵蘑菇接力！' }
+      ]
+    },
+    {
+      name: '16. 恐龙星光派对',
+      tip: '终极反转大冒险！蘑菇弹进泡泡，再用右边的吹风小云朵吹给左边的小恐龙！',
+      fruit: { x: 715, y: 155, kind: 'strawberry' },
+      dino: { x: 225, y: 515 },
+      ropes: [
+        { ax: 715, ay: 55, len: 100 }
+      ],
+      stars: [
+        { x: 575, y: 145 },
+        { x: 360, y: 135 },
+        { x: 220, y: 280 }
+      ],
+      bubbles: [
+        { x: 455, y: 255, r: 56 }
+      ],
+      mushrooms: [
+        { x: 715, y: 420, rx: 52, angle: -13 }
+      ],
+      fans: [
+        { x: 605, y: 120, angle: 180, range: 550, power: 1550 }
+      ],
+      hintSteps: [
+        { type: 'rope', index: 0, text: '先划断右边的绳子，让蘑菇把果子弹进中间泡泡！' },
+        { type: 'fan', index: 0, targetX: 270, text: '泡泡升起来后，点吹风小云朵把泡泡向左吹到恐龙上方！' },
+        { type: 'bubble', index: 0, text: '果子飘到小恐龙正上方啦，点破泡泡完成大冒险！' }
+      ]
     }
   ];
 
@@ -680,6 +830,14 @@
       }
       if (parsed.bestStars && typeof parsed.bestStars === 'object') {
         state.bestStars = parsed.bestStars;
+        // 老存档如果已通关之前最后一关，自动解锁新增的后续关卡
+        const beatenIndices = Object.keys(state.bestStars)
+          .map((k) => Number(k))
+          .filter((k) => !Number.isNaN(k) && state.bestStars[k] > 0);
+        if (beatenIndices.length > 0) {
+          const highestBeaten = Math.max(...beatenIndices);
+          state.unlockedCount = Math.min(LEVELS.length, Math.max(state.unlockedCount, highestBeaten + 2));
+        }
       }
     }
   } catch (_) {}
@@ -1414,7 +1572,7 @@
     const isLast = state.levelIdx === LEVELS.length - 1;
     winTitleEl.textContent = isLast ? '全关卡大胜利！' : `真好吃！获得 ${'⭐'.repeat(stars)}`;
     winSubEl.textContent = isLast
-      ? '你喂饱了全部 10 关的小恐龙，真是物理小天才！'
+      ? `你喂饱了全部 ${LEVELS.length} 关的小恐龙，真是物理小天才！`
       : `小恐龙美美地吃到了香甜果子！`;
     nextLevelBtnEl.textContent = isLast ? '从第 1 关再玩 ➡️' : '下一关 ➡️';
 
@@ -1725,7 +1883,11 @@
 
       // 小箭头表示风向
       ctx.save();
-      ctx.rotate(rad);
+      if (Math.cos(rad) < 0) {
+        ctx.scale(-1, 1);
+      } else {
+        ctx.rotate(rad);
+      }
       ctx.fillStyle = '#0284c7';
       ctx.font = 'bold 20px sans-serif';
       ctx.textAlign = 'center';
@@ -1919,7 +2081,15 @@
   function findCurrentHintStep(cfg) {
     for (const s of cfg.hintSteps) {
       if (s.type === 'rope' && world.ropes[s.index] && !world.ropes[s.index].cut) return s;
-      if (s.type === 'fan' && world.fans[s.index] && world.fruit.x < 560) return s;
+      if (s.type === 'fan' && world.fans[s.index]) {
+        const fan = world.fans[s.index];
+        const blowsLeft = Math.cos((fan.angle * Math.PI) / 180) < 0;
+        if (blowsLeft) {
+          if (world.fruit.x > (s.targetX ?? 340)) return s;
+        } else if (world.fruit.x < (s.targetX ?? 560)) {
+          return s;
+        }
+      }
       if (s.type === 'bubble' && world.bubbles[s.index] && world.bubbles[s.index].active) return s;
     }
     return cfg.hintSteps[0];
